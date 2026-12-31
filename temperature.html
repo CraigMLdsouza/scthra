@@ -70,8 +70,9 @@ async function request(url,options={}){
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
     const retryAfter=Number(response.headers.get("retry-after")||data.retryAfterSeconds||0);
-    const suffix=retryAfter>0?" Retry in about "+retryAfter.toLocaleString()+" seconds.":"";
-    throw new Error((data.error||"Request failed")+suffix);
+    const base=data.error||"Request failed";
+    const suffix=retryAfter>0&&!/retry in|retry after/i.test(base)?" Retry in about "+retryAfter.toLocaleString()+" seconds.":"";
+    throw new Error(base+suffix);
   }
   return data;
 }
