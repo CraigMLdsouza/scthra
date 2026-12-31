@@ -52,6 +52,56 @@ const inventions = [
     explanation: "In 1958, Texas Instruments engineer Jack Kilby demonstrated an integrated circuit, combining multiple circuit elements on a single piece of semiconductor material.",
     sourceUrl: "https://www.si.edu/object/jack-kilbys-integrated-circuit%3Anmah_689592",
     sourceLabel: "Smithsonian"
+  },
+  {
+    id: "phonograph",
+    title: "The phonograph",
+    year: 1877,
+    question: "In what year did Edison invent the first machine that could record and play back sound?",
+    subtitle: "Use the year of Edison's first working phonograph, not later improvements to recorded sound.",
+    explanation: "In 1877, Thomas Edison invented the phonograph, the first device able to record sound and play it back. Earlier devices could trace sound waves, but could not reproduce them as sound.",
+    sourceUrl: "https://www.si.edu/object/nmah_855475",
+    sourceLabel: "Smithsonian"
+  },
+  {
+    id: "airplane",
+    title: "The first successful powered airplane",
+    year: 1903,
+    question: "In what year did the Wright brothers make the first successful powered airplane flights?",
+    subtitle: "Count the first successful powered, controlled flights at Kitty Hawk.",
+    explanation: "Wilbur and Orville Wright's first powered aircraft flew at Kitty Hawk on 17 December 1903. Their work established the first successful powered, heavier-than-air flight.",
+    sourceUrl: "https://www.si.edu/collections/snapshot/wright-brothers-flight",
+    sourceLabel: "Smithsonian National Air and Space Museum"
+  },
+  {
+    id: "transistor",
+    title: "The point-contact transistor",
+    year: 1947,
+    question: "In what year did Bardeen and Brattain achieve the first successful transistor action?",
+    subtitle: "Use the Bell Labs laboratory breakthrough, not the public announcement the following year.",
+    explanation: "On 16 December 1947, John Bardeen and Walter Brattain achieved transistor action in a germanium point-contact device at Bell Labs. The transistor was publicly announced in 1948.",
+    sourceUrl: "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/",
+    sourceLabel: "Computer History Museum"
+  },
+  {
+    id: "laser",
+    title: "The first operating laser",
+    year: 1960,
+    question: "In what year did Theodore Maiman build the first operating laser?",
+    subtitle: "Count the first working ruby laser at Hughes Research Laboratories.",
+    explanation: "In May 1960, Theodore Maiman and Irnee D'Haenens built an operating ruby laser at Hughes Aircraft Company. The Smithsonian identifies the apparatus as possibly the first laser.",
+    sourceUrl: "https://www.americanhistory.si.edu/collections/object/nmah_712855",
+    sourceLabel: "Smithsonian National Museum of American History"
+  },
+  {
+    id: "microprocessor",
+    title: "The Intel 4004 microprocessor",
+    year: 1971,
+    question: "In what year was Intel's 4004 microprocessor released?",
+    subtitle: "Use the release year of the first general-purpose microprocessor.",
+    explanation: "Intel released the 4004 in 1971. It grew out of a calculator-chip project and became the first general-purpose microprocessor.",
+    sourceUrl: "https://www.intel.com/content/www/us/en/history/virtual-vault/articles/the-intel-4004.html",
+    sourceLabel: "Intel"
   }
 ];
 
