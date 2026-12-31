@@ -141,16 +141,35 @@ async function ensureCountryCatalog(sql) {
 async function buildFlagChallenge(sql, dateKey) {
   const countries = await ensureCountryCatalog(sql);
   const random = seededRandom(dateKey + ":scthra:flag");
+  const weekday = new Date(dateKey + "T00:00:00Z").getUTCDay();
+  const difficultyLevel = weekday === 0 ? 7 : weekday;
+  const difficultyLabel = difficultyLevel <= 2
+    ? "Warm-up"
+    : difficultyLevel <= 4
+      ? "Standard"
+      : "Expert";
   const chosen = shuffle(countries, random).slice(0, 5);
 
   const items = chosen.map((answer, index) => {
     const sameRegion = countries.filter(country =>
       country.code !== answer.code && country.region === answer.region
     );
-    const pool = sameRegion.length >= 3
-      ? sameRegion
-      : countries.filter(country => country.code !== answer.code);
-    const distractors = shuffle(pool, random).slice(0, 3);
+    const otherRegions = countries.filter(country =>
+      country.code !== answer.code && country.region !== answer.region
+    );
+    let distractors;
+    if (difficultyLevel <= 2) {
+      distractors = shuffle(otherRegions, random).slice(0, 3);
+    } else if (difficultyLevel <= 4) {
+      distractors = [
+        ...shuffle(sameRegion, random).slice(0, 1),
+        ...shuffle(otherRegions, random).slice(0, 2)
+      ];
+    } else if (sameRegion.length >= 3) {
+      distractors = shuffle(sameRegion, random).slice(0, 3);
+    } else {
+      distractors = shuffle(countries.filter(country => country.code !== answer.code), random).slice(0, 3);
+    }
     const options = shuffle([answer, ...distractors], random).map(country => ({
       code: country.code,
       name: country.name
@@ -168,6 +187,8 @@ async function buildFlagChallenge(sql, dateKey) {
     date: dateKey,
     title: "Name the Flag",
     instructions: "Identify all five flags. Choose one country for each flag, then submit your set.",
+    difficultyLevel,
+    difficultyLabel,
     items,
     catalogSource: "REST Countries open dataset · FlagCDN"
   };
