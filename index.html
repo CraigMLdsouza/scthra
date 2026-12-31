@@ -271,6 +271,7 @@
     .drawer-account{padding:12px 0 16px}
     .drawer-account #cloud-profile-status{font:8px var(--font-mono);letter-spacing:.1em;color:var(--ink-dim);line-height:1.7}
     .account-link{margin:8px 0 0}
+    #cloud-signout[hidden]{display:none!important}
     .games-feature{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--accent-mid);border-radius:12px;margin:8px 0 18px;background:linear-gradient(110deg,var(--accent-soft),rgba(10,10,14,.5));text-decoration:none}
     .games-feature-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:20px}
     .games-feature strong{display:block;color:var(--ink);font:9px var(--font-mono);letter-spacing:.13em}
@@ -2795,7 +2796,7 @@
         const { alpha, beta } = this.arm(domain);
         const a = this.sampleGamma(alpha), b = this.sampleGamma(beta);
         const draw = a + b > 0 ? a / (a + b) : 0.5;
-        return 0.25 + draw * 2.25;
+        return 0.15 + draw * 3.05;
       },
       rewardDomain(domain, delta) {
         if (this.weights[domain] !== undefined && Number.isFinite(delta) && delta !== 0) {
@@ -2803,9 +2804,9 @@
           const evidence = Math.min(1.6, Math.max(0.12, Math.abs(delta) * 2.1));
           if (delta > 0) arm.alpha += evidence;
           else arm.beta += evidence;
-          arm.alpha = 1 + (arm.alpha - 1) * 0.997;
-          arm.beta = 1 + (arm.beta - 1) * 0.997;
-          this.weights[domain] = 0.25 + 2.25 * arm.alpha / (arm.alpha + arm.beta);
+          arm.alpha = Math.min(100, 1 + (arm.alpha - 1) * 0.997);
+          arm.beta = Math.min(100, 1 + (arm.beta - 1) * 0.997);
+          this.weights[domain] = 0.15 + 3.05 * arm.alpha / (arm.alpha + arm.beta);
         }
         this.syncEvolutionUI();
       },
