@@ -429,13 +429,15 @@ if (!session) {
     ).size;
     $("note-count").textContent = length.toLocaleString() + " / 1,800 CHARACTERS";
     $("source-count").textContent = sources + " READINGS · " + concepts + " CONCEPTS";
-    $("submit-research").disabled = state.researchLocked || length < 120 || concepts < 2;
+    $("submit-research").disabled = state.researchLocked || length < 120 || sources < 2 || concepts < 2;
     if (!state.researchLocked) {
       $("research-feedback").textContent = length < 120
         ? "WRITE AT LEAST 120 CHARACTERS."
-        : concepts < 2
-          ? "CITE AT LEAST TWO DIFFERENT CONCEPTS."
-          : "READY TO SAVE YOUR RESEARCH NOTE.";
+        : sources < 2
+          ? "SELECT AT LEAST TWO DISTINCT READINGS."
+          : concepts < 2
+            ? "CITE AT LEAST TWO DIFFERENT CONCEPTS."
+            : "READY TO SAVE YOUR RESEARCH NOTE.";
     }
   }
 
