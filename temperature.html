@@ -21,7 +21,7 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{border:1px solid var(--line);border-radius:12px;padding:16px 10px;text-align:center}.stat strong{display:block;font:24px var(--display);color:var(--ink)}.stat span{font:9px var(--mono);letter-spacing:.12em;color:var(--dim)}
 .footer{text-align:center;color:var(--dim);font:9px var(--mono);letter-spacing:.1em;margin-top:28px}.footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){body{padding:16px}.top{padding-bottom:22px}.panel{padding:22px 17px}.meta{font-size:8px}.stats{gap:6px}.stat{padding:13px 5px}.stat strong{font-size:20px}}
-</style>
+.profile-row{margin:0 0 24px}.profile-row>label{display:block;font:9px var(--mono);letter-spacing:.16em;color:var(--dim);margin-bottom:8px}.profile-edit{display:flex;gap:8px}.profile-edit input{min-width:0;flex:1;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:13px var(--sans);padding:11px 12px;outline:none}.profile-edit input:focus{border-color:var(--gold)}.profile-edit button{border:1px solid var(--gold);border-radius:8px;background:var(--goldbg);color:var(--gold);padding:0 15px;font-size:9px;letter-spacing:.12em}.profile-status{font:9px var(--mono);color:var(--dim);margin-top:7px;letter-spacing:.1em}.leaderboard-panel{width:min(100%,760px);margin:18px auto 0;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.018);padding:20px}.board-heading{display:flex;justify-content:space-between;color:var(--gold);font:10px var(--mono);letter-spacing:.16em;margin-bottom:14px}.leader-row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);font-size:13px}.leader-row.is-me{color:var(--gold)}.leader-row .rank{font:10px var(--mono);color:var(--dim)}.leader-row strong{font:14px var(--mono)}.leader-row em{font:8px var(--mono);font-style:normal;color:var(--gold);margin-left:6px}.empty-board{font-size:12px;color:var(--dim);padding:12px 0}</style>
 </head>
 <body>
 <header class="top"><a class="brand" href="/">SCTHRA</a><a class="back" href="/">← BACK TO DISCOVER</a></header>
@@ -33,7 +33,7 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 <div class="meta"><span id="date-label">DAILY CHALLENGE</span><span id="round-label">ROUND 01 / 01</span></div>
 <div class="location"><div class="pin">✳</div><div class="city" id="city">Finding today's place…</div><div class="country" id="country">One location. One temperature.</div></div>
 <div class="question">What will today's high reach?</div>
-<div class="guess-wrap">
+<div class="guess-wrap"><div class="profile-row"><label for="player-name">YOUR PLAYER NAME</label><div class="profile-edit"><input id="player-name" maxlength="24" minlength="2" placeholder="Choose a name"><button id="save-name" type="button">SAVE</button></div><div class="profile-status" id="name-status">GUEST PROFILE · CLOUD SAVED</div></div>
 <div class="guess-line"><input id="guess" type="number" inputmode="decimal" min="-60" max="60" step="0.1" value="20" aria-label="Your temperature guess"><span class="unit">°C</span></div>
 <input id="slider" type="range" min="-60" max="60" step="0.5" value="20" aria-label="Adjust temperature guess">
 <div class="range-labels"><span>−60°C</span><span>0°C</span><span>+60°C</span></div>
@@ -51,24 +51,90 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 <div class="stat"><strong id="total">0</strong><span>TOTAL POINTS</span></div>
 <div class="stat"><strong id="played">0</strong><span>DAYS PLAYED</span></div>
 </div>
-<div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · NEW CHALLENGE EVERY UTC DAY</div>
+<section class="leaderboard-panel"><div class="board-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="leaderboard"><div class="empty-board">Loading today’s scores…</div></div></section><div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · <a href="/privacy.html">PRIVACY</a> · NEW CHALLENGE EVERY UTC DAY</div>
 </main>
 <script>
-const places=[
-["Reykjavík","Iceland",64.1466,-21.9426],["Marrakech","Morocco",31.6295,-7.9811],["Ushuaia","Argentina",-54.8019,-68.303],["Singapore","Singapore",1.3521,103.8198],["Helsinki","Finland",60.1699,24.9384],["Nairobi","Kenya",-1.2921,36.8219],["Vancouver","Canada",49.2827,-123.1207],["Seoul","South Korea",37.5665,126.978],["Cairo","Egypt",30.0444,31.2357],["Queenstown","New Zealand",-45.0312,168.6626],["Oslo","Norway",59.9139,10.7522],["Lima","Peru",-12.0464,-77.0428],["Tromsø","Norway",69.6492,18.9553],["Mumbai","India",19.076,72.8777],["Lisbon","Portugal",38.7223,-9.1393],["Anchorage","United States",61.2181,-149.9003],["Bangkok","Thailand",13.7563,100.5018],["Cape Town","South Africa",-33.9249,18.4241],["Tbilisi","Georgia",41.7151,44.8271],["Mexico City","Mexico",19.4326,-99.1332],["Dubai","United Arab Emirates",25.2048,55.2708],["Edinburgh","United Kingdom",55.9533,-3.1883],["Kathmandu","Nepal",27.7172,85.324],["Havana","Cuba",23.1136,-82.3666],["Jakarta","Indonesia",-6.2088,106.8456],["Warsaw","Poland",52.2297,21.0122],["Darwin","Australia",-12.4634,130.8456],["Buenos Aires","Argentina",-34.6037,-58.3816],["Istanbul","Türkiye",41.0082,28.9784],["Tunis","Tunisia",36.8065,10.1815],["Sapporo","Japan",43.0618,141.3545],["Kigali","Rwanda",-1.9441,30.0619],["San Francisco","United States",37.7749,-122.4194],["Amman","Jordan",31.9454,35.9284],["Bergen","Norway",60.3913,5.3221],["Phnom Penh","Cambodia",11.5564,104.9282],["La Paz","Bolivia",-16.4897,-68.1193],["Athens","Greece",37.9838,23.7275],["Dakar","Senegal",14.7167,-17.4677],["Tallinn","Estonia",59.437,24.7536],["Muscat","Oman",23.588,58.3829],["Melbourne","Australia",-37.8136,144.9631],["Reykjavik","Iceland",64.1466,-21.9426],["Quito","Ecuador",-0.1807,-78.4678],["Almaty","Kazakhstan",43.222,76.8512],["Doha","Qatar",25.2854,51.531],["Stockholm","Sweden",59.3293,18.0686],["Casablanca","Morocco",33.5731,-7.5898],["Kraków","Poland",50.0647,19.945],["Taipei","Taiwan",25.033,121.5654],["Antalya","Türkiye",36.8969,30.7133],["Santiago","Chile",-33.4489,-70.6693],["Bucharest","Romania",44.4268,26.1025],["Accra","Ghana",5.6037,-0.187],["Baku","Azerbaijan",40.4093,49.8671],["Honolulu","United States",21.3099,-157.8581],["Lagos","Nigeria",6.5244,3.3792],["Prague","Czechia",50.0755,14.4378],["Perth","Australia",-31.9505,115.8605],["Jaipur","India",26.9124,75.7873],["Osaka","Japan",34.6937,135.5023],["San José","Costa Rica",9.9281,-84.0907],["Zanzibar City","Tanzania",-6.1659,39.2026],["Belfast","United Kingdom",54.5973,-5.9301],["Tashkent","Uzbekistan",41.2995,69.2401],["Venice","Italy",45.4408,12.3155],["Colombo","Sri Lanka",6.9271,79.8612],["Montréal","Canada",45.5019,-73.5674],["Medellín","Colombia",6.2476,-75.5658],["Porto","Portugal",41.1579,-8.6291],["Kochi","India",9.9312,76.2673],["Rovaniemi","Finland",66.5039,25.7294],["Lusaka","Zambia",-15.3875,28.3228],["New Orleans","United States",29.9511,-90.0715],["Fes","Morocco",34.0181,-5.0078],["Brisbane","Australia",-27.4698,153.0251],["Yerevan","Armenia",40.1792,44.4991],["Mombasa","Kenya",-4.0435,39.6682],["Belgrade","Serbia",44.7866,20.4489],["Chennai","India",13.0827,80.2707],["Turin","Italy",45.0703,7.6869],["Windhoek","Namibia",-22.5609,17.0658],["Valparaíso","Chile",-33.0472,-71.6127],["Chiang Mai","Thailand",18.7883,98.9853],["Reims","France",49.2583,4.0317],["Sofia","Bulgaria",42.6977,23.3219],["Adelaide","Australia",-34.9285,138.6007],["Tirana","Albania",41.3275,19.8187],["Tartu","Estonia",58.3776,26.729],["Gdańsk","Poland",54.352,18.6466],["Surabaya","Indonesia",-7.2575,112.7521],["Bristol","United Kingdom",51.4545,-2.5879],["Lahore","Pakistan",31.5204,74.3587],["Bamako","Mali",12.6392,-8.0029],["Cusco","Peru",-13.532,-71.9675],["Fukuoka","Japan",33.5904,130.4017],["Doha","Qatar",25.2854,51.531],["Split","Croatia",43.5081,16.4402],["Hobart","Australia",-42.8821,147.3272],["Tromsø","Norway",69.6492,18.9553],["Gothenburg","Sweden",57.7089,11.9746],["Bologna","Italy",44.4949,11.3426],["Kandy","Sri Lanka",7.2906,80.6337],["Srinagar","India",34.0837,74.7973],["Tijuana","Mexico",32.5149,-117.0382],["Antananarivo","Madagascar",-18.8792,47.5079]
-];
 const $=id=>document.getElementById(id);
-const now=new Date(),dayKey=now.toISOString().slice(0,10),seed=Number(dayKey.replaceAll("-",""));
-let hash=(seed^0x9e3779b9)>>>0;hash=Math.imul(hash^(hash>>>16),0x21f0aaad);hash=Math.imul(hash^(hash>>>15),0x735a2d97);hash=(hash^(hash>>>15))>>>0;
-const place=places[hash%places.length],saved=JSON.parse(localStorage.getItem("scthra_temp_game")||"{}"),played=saved.days||{};
-$("date-label").textContent=dayKey+" · UTC";$("city").textContent=place[0];$("country").textContent=place[1];
-const guess=$("guess"),slider=$("slider");guess.addEventListener("input",()=>{const n=Number(guess.value);if(Number.isFinite(n)&&n>=-60&&n<=60)slider.value=n});slider.addEventListener("input",()=>guess.value=slider.value);
-function refreshStats(){const dates=Object.keys(played).sort(),total=dates.reduce((n,d)=>n+(played[d].points||0),0);let streak=0,d=new Date(dayKey+"T00:00:00Z");while(played[d.toISOString().slice(0,10)]){streak++;d.setUTCDate(d.getUTCDate()-1)}$("streak").textContent=streak;$("total").textContent=total.toLocaleString();$("played").textContent=dates.length}
-refreshStats();
-async function loadWeather(){try{const url="https://api.open-meteo.com/v1/forecast?latitude="+place[2]+"&longitude="+place[3]+"&daily=temperature_2m_max&timezone=UTC&forecast_days=1";const response=await fetch(url);if(!response.ok)throw new Error("Weather service unavailable");const data=await response.json();const temp=data.daily?.temperature_2m_max?.[0];if(!Number.isFinite(temp))throw new Error("No temperature returned");window.dailyTemperature=Math.round(temp*10)/10;$("status").textContent="FORECAST READY · SUBMIT WHEN YOU'RE SURE";$("submit").disabled=Boolean(played[dayKey]);if(played[dayKey])showResult(played[dayKey],true)}catch(e){$("status").textContent="COULD NOT LOAD WEATHER · REFRESH TO RETRY";$("submit").disabled=true}}
-function showResult(entry,prior=false){$("actual").textContent=entry.actual.toFixed(1)+"°C";$("delta").textContent="Your guess: "+entry.guess.toFixed(1)+"°C · Difference: "+Math.abs(entry.guess-entry.actual).toFixed(1)+"°C";$("points").innerHTML=entry.points+" <small>POINTS</small>";$("result-note").textContent=prior?"You've already played today's challenge. Come back tomorrow for a new location.":"Your score is saved on this device. Share your result and challenge a friend."; $("result").classList.add("show");$("submit").disabled=true;$("guess").disabled=true;$("slider").disabled=true;$("status").textContent=prior?"TODAY'S GUESS RECOVERED":"GUESS LOCKED IN"}
-$("submit").addEventListener("click",()=>{const g=Number(guess.value);if(!Number.isFinite(g)||g < -60||g>60)return;const actual=window.dailyTemperature;if(!Number.isFinite(actual))return;const points=Math.max(0,Math.round(1000*Math.exp(-Math.abs(g-actual)/8)));const entry={guess:g,actual,points};played[dayKey]=entry;saved.days=played;localStorage.setItem("scthra_temp_game",JSON.stringify(saved));showResult(entry);refreshStats()});
-loadWeather();
+const ID_KEY="SCTHRA_player_id";
+function playerId(){
+  let id=localStorage.getItem(ID_KEY);
+  if(!id){id=crypto.randomUUID();localStorage.setItem(ID_KEY,id)}
+  return id;
+}
+const id=playerId();
+let profileName="Explorer "+id.slice(0,4).toUpperCase();
+let challenge=null;
+let history=[];
+const guess=$("guess"),slider=$("slider");
+const escapeHtml=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function request(url,options={}){
+  const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})},signal:AbortSignal.timeout(12000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Request failed");
+  return data;
+}
+guess.addEventListener("input",()=>{const n=Number(guess.value);if(Number.isFinite(n)&&n>=-60&&n<=60)slider.value=n});
+slider.addEventListener("input",()=>guess.value=slider.value);
+function refreshStats(){
+  const points=history.reduce((sum,row)=>sum+Number(row.points||0),0);
+  const byDate=new Set(history.map(row=>String(row.challenge_date).slice(0,10)));
+  let streak=0,date=new Date((challenge?.date||new Date().toISOString().slice(0,10))+"T00:00:00Z");
+  if(!byDate.has(date.toISOString().slice(0,10)))date.setUTCDate(date.getUTCDate()-1);
+  while(byDate.has(date.toISOString().slice(0,10))){streak++;date.setUTCDate(date.getUTCDate()-1)}
+  $("streak").textContent=streak;$("total").textContent=points.toLocaleString();$("played").textContent=history.length;
+}
+function renderLeaderboard(rows=[]){
+  const host=$("leaderboard");
+  if(!rows.length){host.innerHTML='<div class="empty-board">No scores yet. Be the first to play today.</div>';return}
+  host.innerHTML=rows.map((row,index)=>'<div class="leader-row '+(row.is_me?'is-me':'')+'"><span class="rank">'+String(index+1).padStart(2,"0")+'</span><span class="player">'+escapeHtml(row.display_name)+(row.is_me?' <em>YOU</em>':'')+'</span><strong>'+Number(row.points).toLocaleString()+'</strong></div>').join("");
+}
+function showResult(entry,prior=false){
+  $("actual").textContent=Number(entry.actual_c).toFixed(1)+"°C";
+  $("delta").textContent="Your guess: "+Number(entry.guess_c).toFixed(1)+"°C · Difference: "+Math.abs(Number(entry.guess_c)-Number(entry.actual_c)).toFixed(1)+"°C";
+  $("points").innerHTML=Number(entry.points).toLocaleString()+' <small>POINTS</small>';
+  $("result-note").textContent=prior?"Your score is safely stored in the SCTHRA cloud. Come back tomorrow for another location.":"Your score is now on the global daily leaderboard.";
+  $("result").classList.add("show");$("submit").disabled=true;guess.disabled=true;slider.disabled=true;$("status").textContent=prior?"TODAY'S RESULT RECOVERED":"GUESS LOCKED IN";
+}
+async function saveName(){
+  const value=$("player-name").value.trim();
+  if(value.length<2||value.length>24){$("name-status").textContent="USE 2–24 CHARACTERS";return}
+  try{
+    const data=await request("/api/profile",{method:"POST",body:JSON.stringify({playerId:id,action:"profile",displayName:value})});
+    profileName=data.profile.display_name;$("player-name").value=profileName;$("name-status").textContent="PROFILE SAVED TO CLOUD";
+  }catch(error){$("name-status").textContent=error.message}
+}
+$("save-name").addEventListener("click",saveName);
+async function boot(){
+  $("status").textContent="CONNECTING TO SCTHRA…";
+  try{
+    const profile=await request("/api/profile?playerId="+encodeURIComponent(id));
+    if(profile.profile){profileName=profile.profile.display_name;history=profile.scores||[]}
+    else await request("/api/profile",{method:"POST",body:JSON.stringify({playerId:id,action:"profile",displayName:profileName})});
+    $("player-name").value=profileName;refreshStats();
+    challenge=await request("/api/game?playerId="+encodeURIComponent(id));
+    $("date-label").textContent=challenge.date+" · UTC";
+    $("city").textContent=challenge.city.name;$("country").textContent=challenge.city.country;
+    renderLeaderboard(challenge.leaderboard);
+    $("submit").disabled=Boolean(challenge.alreadyPlayed);
+    $("status").textContent=challenge.alreadyPlayed?"TODAY'S CHALLENGE COMPLETED":"FORECAST VERIFIED · MAKE YOUR GUESS";
+    if(challenge.myScore)showResult(challenge.myScore,true);
+  }catch(error){
+    $("status").textContent=error.message||"COULD NOT CONNECT · REFRESH TO RETRY";
+    $("submit").disabled=true;
+  }
+}
+$("submit").addEventListener("click",async()=>{
+  const value=Number(guess.value);
+  if(!Number.isFinite(value)||value < -60||value>60){$("status").textContent="ENTER A TEMPERATURE BETWEEN −60°C AND 60°C";return}
+  $("submit").disabled=true;$("status").textContent="VERIFYING YOUR GUESS…";
+  try{
+    const result=await request("/api/game",{method:"POST",body:JSON.stringify({playerId:id,displayName:profileName,guessC:value})});
+    showResult(result);history.unshift({challenge_date:challenge.date,points:result.points});
+    refreshStats();renderLeaderboard(result.leaderboard||[]);
+  }catch(error){$("submit").disabled=false;$("status").textContent=error.message||"COULD NOT SAVE YOUR SCORE"}
+});
+boot();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
 </html>
