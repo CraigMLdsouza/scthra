@@ -23,15 +23,16 @@ export default async function handler(req,res){
   return res.status(200).json({profile:p[0],cards,stats:stats[0],following,requested,isMe:p[0].player_id===user.id});
  }
  if(req.method==="GET"){
-  const [p,saved,prefs,notifications,stats,followRequests]=await Promise.all([
+  const [p,saved,prefs,notifications,stats,followRequests,scores]=await Promise.all([
    sql`SELECT player_id,display_name,username,bio,avatar_url,website_url,is_private,is_verified,created_at FROM profiles WHERE player_id=${user.id}`,
    sql`SELECT item_id,title,source_url,domain,accent,saved_at FROM saved_items WHERE player_id=${user.id} ORDER BY saved_at DESC LIMIT 200`,
    sql`SELECT preferences FROM user_preferences WHERE player_id=${user.id} LIMIT 1`,
    sql`SELECT id,kind,title,message,target_url,created_at,read_at FROM user_notifications WHERE user_id=${user.id} ORDER BY created_at DESC LIMIT 30`,
    sql`SELECT (SELECT COUNT(*)::int FROM profile_follows WHERE followed_id=${user.id} AND status='accepted') followers,(SELECT COUNT(*)::int FROM profile_follows WHERE follower_id=${user.id} AND status='accepted') following,(SELECT COUNT(*)::int FROM community_cards WHERE author_id=${user.id} AND status='approved') cards`,
-   sql`SELECT f.follower_id,p.display_name,p.username,p.avatar_url,f.created_at FROM profile_follows f JOIN profiles p ON p.player_id=f.follower_id WHERE f.followed_id=${user.id} AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50`
+   sql`SELECT f.follower_id,p.display_name,p.username,p.avatar_url,f.created_at FROM profile_follows f JOIN profiles p ON p.player_id=f.follower_id WHERE f.followed_id=${user.id} AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50`,
+   sql`SELECT challenge_date,points FROM daily_scores WHERE player_id=${user.id} ORDER BY challenge_date DESC LIMIT 365`
   ]);
-  return res.status(200).json({profile:p[0],saved,preferences:prefs[0]?.preferences||null,notifications,stats:stats[0],followRequests});
+  return res.status(200).json({profile:p[0],saved,preferences:prefs[0]?.preferences||null,notifications,stats:stats[0],followRequests,scores});
  }
  const b=req.body||{},a=String(b.action||"profile");
  if(a==="profile"){
