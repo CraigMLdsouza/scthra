@@ -13,7 +13,7 @@ export default async function handler(req,res){
  if(req.method==="GET"&&req.query?.username){
   const u=username(req.query.username),p=await sql`SELECT player_id,display_name,username,bio,avatar_url,website_url,is_private,is_verified,created_at FROM profiles WHERE lower(username)=${u} LIMIT 1`;
   if(!p.length)return res.status(404).json({error:"Profile not found"});
-  const f=await sql`SELECT 1 FROM profile_follows WHERE follower_id=${user.id} AND followed_id=${p[0].player_id} LIMIT 1`;
+  const f=await sql`SELECT 1 FROM profile_follows WHERE follower_id=${user.id} AND followed_id=${p[0].player_id} AND status='accepted' LIMIT 1`;
   if(p[0].is_private&&p[0].player_id!==user.id&&!f.length)return res.status(200).json({profile:{...p[0],private_locked:true},cards:[],stats:null});
   const [cards,stats]=await Promise.all([
    sql`SELECT id,title,category,summary,image_url,published_at FROM community_cards WHERE author_id=${p[0].player_id} AND status='approved' ORDER BY published_at DESC LIMIT 24`,
