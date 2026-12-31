@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     const db = getDb();
     if (req.method === "GET") {
       if (req.query?.mine === "1") {
-        const user = await requireUser(req);
+        const user = await requireUser(req, res);
         if (!user) return authRequired(res);
         const rows = await db`SELECT id, title, category, summary, body, key_takeaway, sources, status,
           moderation_flags, moderation_note, submitted_at, reviewed_at, published_at
@@ -50,7 +50,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ cards: rows });
     }
 
-    const user = await requireUser(req);
+    const user = await requireUser(req, res);
     if (!user) return authRequired(res);
     await ensureProfile(db, user.id);
     const body = req.body || {};
