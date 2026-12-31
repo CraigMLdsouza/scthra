@@ -40,7 +40,7 @@ export default async function handler(req,res) {
   if (!["GET","POST"].includes(req.method)) { res.setHeader("Allow","GET, POST"); return res.status(405).json({error:"Method not allowed"}); }
   try {
     const user = await requireUser(req);
-    if (req.method === "POST" && !user) return authRequired(res);
+    if (!user) return authRequired(res);
     const db = sql(), dateKey = utcDateKey(), challenge = await ensureChallenge(db,dateKey);
     if (req.method === "GET") {
       const myRows = user ? await db`SELECT guess_c, actual_c, points FROM daily_scores WHERE player_id = ${user.id} AND challenge_date = ${dateKey} LIMIT 1` : [];
