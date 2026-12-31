@@ -1560,11 +1560,11 @@
 
       restoreCooldowns() {
         try {
-          const saved = JSON.parse(sessionStorage.getItem(this.cooldownStorageKey) || '{}');
+          const saved = JSON.parse(localStorage.getItem(this.cooldownStorageKey) || '{}');
           const now = Date.now();
           Object.entries(saved).forEach(([origin, until]) => {
             if (Number.isFinite(Number(until)) && Number(until) > now) {
-              this.originCooldowns.set(origin, Number(until));
+              this.originCooldowns.set(origin, Math.max(this.originCooldowns.get(origin) || 0, Number(until)));
             }
           });
         } catch {}
@@ -1573,22 +1573,30 @@
       persistCooldowns() {
         try {
           const now = Date.now();
-          const saved = {};
+          const saved = JSON.parse(localStorage.getItem(this.cooldownStorageKey) || '{}');
           for (const [origin, until] of this.originCooldowns) {
-            if (until > now) saved[origin] = until;
+            if (until > now) saved[origin] = Math.max(Number(saved[origin] || 0), until);
+            else delete saved[origin];
           }
-          sessionStorage.setItem(this.cooldownStorageKey, JSON.stringify(saved));
+          Object.keys(saved).forEach(origin => {
+            if (Number(saved[origin]) <= now) delete saved[origin];
+          });
+          localStorage.setItem(this.cooldownStorageKey, JSON.stringify(saved));
         } catch {}
       },
 
       isCooling(url) {
         const origin = this.originOf(url);
-        const until = this.originCooldowns.get(origin) || 0;
-        if (until <= Date.now()) {
-          this.originCooldowns.delete(origin);
-          return false;
-        }
-        return true;
+        try {
+          const saved = JSON.parse(localStorage.getItem(this.cooldownStorageKey) || '{}');
+          const until = Math.max(this.originCooldowns.get(origin) || 0, Number(saved[origin] || 0));
+          if (until > Date.now()) {
+            this.originCooldowns.set(origin, until);
+            return true;
+          }
+        } catch {}
+        this.originCooldowns.delete(origin);
+        return false;
       },
 
       retryDelayMs(response) {
@@ -1759,7 +1767,7 @@
       pickFetchers(n) {
         const now = Date.now();
         const pool = this.registry().filter(f =>
-          !Recommender.disabled.has(f.domain) && now - (this.lastRun[f.id] || 0) >= (f.cool || 0));
+          !Recommender.disabled.has(f.domain) && now - (this.lastRun[f.id] || 0) >= (f.cool || 60000));
         const domainSamples = new Map();
         const domainCounts = new Map();
         const weightOf = f => {
