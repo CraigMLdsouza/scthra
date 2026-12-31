@@ -36,8 +36,8 @@ export default async function handler(req, res) {
       const offset = Math.max(0, Math.min(1000, Number.parseInt(req.query?.offset || "0", 10) || 0));
       const category = String(req.query?.category || "").toUpperCase();
       const rows = category
-        ? await db`SELECT c.id, c.title, c.category, c.summary, c.body, c.key_takeaway, c.sources,
-            c.published_at, p.display_name AS author_name
+        ? await db`SELECT c.id, c.title, c.category, c.summary, c.body, c.key_takeaway, c.sources, c.image_url,
+            c.published_at, p.display_name AS author_name, p.username AS author_username, p.avatar_url AS author_avatar
             FROM community_cards c JOIN profiles p ON p.player_id = c.author_id
             WHERE c.status = 'approved' AND c.category = ${category}
             ORDER BY c.published_at DESC, c.id ASC LIMIT ${limit} OFFSET ${offset}`
@@ -101,19 +101,33 @@ export default async function handler(req, res) {
       const existing = await db`SELECT id, status FROM community_cards WHERE id = ${cardId} AND author_id = ${user.id} LIMIT 1`;
       if (!existing.length || existing[0].status !== "revision_requested") return res.status(404).json({ error: "This submission is not available for revision." });
       result = await db`UPDATE community_cards SET title = ${card.title}, category = ${card.category}, summary = ${card.summary},
-        body = ${card.body}, key_takeaway = ${card.keyTakeaway}, sources = ${JSON.stringify(card.sources)}::jsonb,
+        body = ${card.body}, key_takeaway = ${card.keyTakeaway}, sources = ${JSON.stringify(card.sources)}::jsonb, image_url = ${card.imageUrl},
         status = 'pending', moderation_flags = ${JSON.stringify(flags)}::jsonb, moderation_note = NULL,
         moderator_id = NULL, submitted_at = NOW(), reviewed_at = NULL, published_at = NULL, updated_at = NOW()
         WHERE id = ${cardId} AND author_id = ${user.id}
         RETURNING id, status, moderation_flags, submitted_at`;
     } else {
       result = await db`INSERT INTO community_cards
-        (author_id, title, category, summary, body, key_takeaway, sources, moderation_flags)
+        (author_id, title, category, summary, body, key_takeaway, sources, image_url, moderation_flags)
         VALUES (${user.id}, ${card.title}, ${card.category}, ${card.summary}, ${card.body}, ${card.keyTakeaway},
-          ${JSON.stringify(card.sources)}::jsonb, ${JSON.stringify(flags)}::jsonb)
+          ${JSON.stringify(card.sources)}::jsonb, ${card.imageUrl}, ${JSON.stringify(flags)}::jsonb)
         RETURNING id, status, moderation_flags, submitted_at`;
     }
-    return res.status(201).json({ card: result[0], message: "Your card is in the editorial review queue." });
+    const assignment = await db`WITH candidate AS (
+      SELECT m.user_id FROM moderators m
+      WHERE m.active = true AND m.availability IN ('available','limited')
+        AND (SELECT COUNT(*) FROM community_cards c WHERE c.assigned_moderator_id = m.user_id AND c.status IN ('pending','under_review')) < m.max_active_assignments
+      ORDER BY (SELECT COUNT(*) FROM community_cards c WHERE c.assigned_moderator_id = m.user_id AND c.status IN ('pending','under_review')) ASC,
+        m.last_assigned_at NULLS FIRST
+      LIMIT 1 FOR UPDATE SKIP LOCKED
+    ), updated AS (
+      UPDATE community_cards SET assigned_moderator_id = (SELECT user_id FROM candidate),
+        assigned_at = CASE WHEN EXISTS(SELECT 1 FROM candidate) THEN NOW() ELSE NULL END,
+        assignment_state = CASE WHEN EXISTS(SELECT 1 FROM candidate) THEN 'assigned' ELSE 'unassigned' END
+      WHERE id = ${result[0].id} RETURNING assigned_moderator_id
+    )
+    UPDATE moderators SET last_assigned_at = NOW() WHERE user_id = (SELECT assigned_moderator_id FROM updated) RETURNING user_id`;
+    return res.status(201).json({ card: result[0], assigned: assignment.length > 0, message: "Your card is in the editorial review queue." });
   } catch (error) {
     console.error("SCTHRA community cards API error:", error);
     return res.status(503).json({ error: "The knowledge publishing service is temporarily unavailable." });
