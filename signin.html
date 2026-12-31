@@ -35,12 +35,26 @@ function safeNext(){
   catch{return "/";}
 }
 const next=safeNext();
-const current=await supabase.auth.getSession();
-if(current.data.session){location.replace(next);}
+try {
+  const current=await supabase.auth.getSession();
+  if(current.data.session){location.replace(next);}
+} catch {
+  $("status").textContent="SIGN-IN STATUS COULD NOT BE VERIFIED. PLEASE TRY AGAIN.";
+}
 $("google").addEventListener("click",async()=>{
-  $("google").disabled=true;$("status").textContent="OPENING SECURE GOOGLE SIGN-IN…";
-  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/signin.html?next="+encodeURIComponent(next)}});
-  if(error){$("google").disabled=false;$("status").textContent=error.message.toUpperCase();}
+  const button=$("google");
+  button.disabled=true;
+  $("status").textContent="OPENING SECURE GOOGLE SIGN-IN…";
+  try {
+    const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/signin.html?next="+encodeURIComponent(next)}});
+    if(error)throw error;
+  } catch(error) {
+    button.disabled=false;
+    const message=String(error?.message||"PLEASE TRY AGAIN").toUpperCase();
+    $("status").textContent=error?.status===429||/rate limit|too many requests/i.test(message)
+      ?"GOOGLE SIGN-IN IS BUSY. WAIT A MOMENT AND TRY AGAIN."
+      :message;
+  }
 });
 </script>
 </body></html>
