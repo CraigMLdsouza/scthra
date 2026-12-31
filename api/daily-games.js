@@ -113,7 +113,7 @@ async function ensureCountryCatalog(sql) {
       await sql.query(
         "INSERT INTO country_flag_catalog (cca2, common_name, region, flag_url, updated_at) " +
         "SELECT item.cca2, item.common_name, item.region, " +
-        "'https://flagcdn.com/w640/' || lower(item.cca2) || '.png', NOW() " +
+        "'https://flags.restcountries.com/v5/w640/' || lower(item.cca2) || '.png', NOW() " +
         "FROM jsonb_to_recordset($1::jsonb) AS item(cca2 text, common_name text, region text) " +
         "ON CONFLICT (cca2) DO UPDATE SET common_name = EXCLUDED.common_name, " +
         "region = EXCLUDED.region, flag_url = EXCLUDED.flag_url, updated_at = NOW()",
