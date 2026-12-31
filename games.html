@@ -427,6 +427,7 @@ if (!session) {
 
   function showResearchResult(result) {
     state.researchLocked = true;
+    state.researchSources = new Set(result.sources || []);
     $("research-reflection").value = result.reflection;
     $("research-reflection").disabled = true;
     document.querySelectorAll("input[data-reading]").forEach(input => {
