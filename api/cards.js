@@ -32,6 +32,7 @@ export default async function handler(req, res) {
           ORDER BY created_at DESC LIMIT 30`;
         return res.status(200).json({ cards: rows });
       }
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
       const limit = Math.max(1, Math.min(24, Number.parseInt(req.query?.limit || "12", 10) || 12));
       const offset = Math.max(0, Math.min(1000, Number.parseInt(req.query?.offset || "0", 10) || 0));
       const category = String(req.query?.category || "").toUpperCase();
