@@ -234,10 +234,11 @@ if (!session) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const retryAfter = Number(response.headers.get("retry-after") || data.retryAfterSeconds || 0);
-      const waitMessage = retryAfter > 0
+      const baseMessage = data.error || "Could not load today's challenges.";
+      const waitMessage = retryAfter > 0 && !/retry in|retry after/i.test(baseMessage)
         ? " Retry in about " + retryAfter.toLocaleString() + " seconds."
         : "";
-      throw new Error((data.error || "Could not load today's challenges.") + waitMessage);
+      throw new Error(baseMessage + waitMessage);
     }
     return data;
   }
