@@ -18,24 +18,54 @@ const boundedInt = (value, min, max, fallback = 0) => {
   return Number.isInteger(number) ? Math.max(min, Math.min(max, number)) : fallback;
 };
 
-async function fetchJson(url, timeoutMs = 10000) {
-  const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": ua },
-    signal: AbortSignal.timeout(timeoutMs)
-  });
-  if (!response.ok) {
-    const retryAfter = response.headers.get("retry-after");
-    const error = new Error("Upstream returned " + response.status + (retryAfter ? " (retry after " + retryAfter + ")" : ""));
-    error.status = response.status;
-    if (retryAfter) {
-      const seconds = Number(retryAfter);
-      error.retryAfterSeconds = Number.isFinite(seconds)
-        ? Math.max(1, Math.min(3600, seconds))
-        : Math.max(1, Math.min(3600, Math.ceil((Date.parse(retryAfter) - Date.now()) / 1000)));
-    }
-    throw error;
+function parseRetryAfter(headers, fallbackSeconds = 60) {
+  const raw = headers?.get?.("retry-after");
+  if (raw) {
+    const numeric = Number(raw);
+    const seconds = Number.isFinite(numeric)
+      ? numeric
+      : Math.ceil((Date.parse(raw) - Date.now()) / 1000);
+    if (Number.isFinite(seconds) && seconds > 0) return Math.max(1, Math.min(86400, Math.ceil(seconds)));
   }
-  return response.json();
+  const reset = Number(headers?.get?.("x-ratelimit-reset"));
+  if (Number.isFinite(reset) && reset > 0) {
+    return Math.max(1, Math.min(86400, Math.ceil(reset - Date.now() / 1000)));
+  }
+  return fallbackSeconds;
+}
+
+async function fetchJson(url, timeoutMs = 10000) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": ua },
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      if (!response.ok) {
+        const quotaLimited = response.status === 429 ||
+          (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0");
+        const error = new Error("Upstream returned " + response.status);
+        error.status = quotaLimited ? 429 : response.status;
+        if (quotaLimited) {
+          error.retryAfterSeconds = parseRetryAfter(response.headers, 60);
+        } else {
+          const retryAfter = response.headers.get("retry-after");
+          if (retryAfter) error.retryAfterSeconds = parseRetryAfter(response.headers, 60);
+        }
+        const transient = [408, 425, 500, 502, 503, 504].includes(response.status);
+        if (transient && attempt === 0 && (!error.retryAfterSeconds || error.retryAfterSeconds <= 1)) {
+          await sleep(250 + Math.floor(Math.random() * 200));
+          continue;
+        }
+        throw error;
+      }
+      return await response.json();
+    } catch (error) {
+      if (error.status || attempt === 1) throw error;
+      await sleep(200 + Math.floor(Math.random() * 250));
+    }
+  }
+  throw new Error("The public data provider did not respond.");
 }
 
 function seededRandom(seedText) {
@@ -317,7 +347,20 @@ async function getDailyContent(sql, dateKey, gameId, builder) {
     "WHERE challenge_date = $1 AND game_id = $2 LIMIT 1",
     [dateKey, gameId]
   );
-  if (rows[0]?.status === "ready" && rows[0]?.payload) return parseJson(rows[0].payload);
+  if (rows[0]?.status === "ready" && rows[0]?.payload) {
+    const cached = parseJson(rows[0].payload);
+    if (cached) return cached;
+    await sql.query(
+      "UPDATE daily_game_content SET status = 'pending', payload = NULL, updated_at = NOW() - INTERVAL '121 seconds' " +
+      "WHERE challenge_date = $1 AND game_id = $2 AND status = 'ready'",
+      [dateKey, gameId]
+    );
+    rows = await sql.query(
+      "SELECT status, payload, updated_at FROM daily_game_content " +
+      "WHERE challenge_date = $1 AND game_id = $2 LIMIT 1",
+      [dateKey, gameId]
+    );
+  }
 
   let claimed = false;
   if (!rows.length) {
@@ -333,7 +376,7 @@ async function getDailyContent(sql, dateKey, gameId, builder) {
       new Date(rows[0].updated_at).getTime() < Date.now() - 120000;
     if (stale) {
       const updated = await sql.query(
-        "UPDATE daily_game_content SET updated_at = NOW() " +
+        "UPDATE daily_game_content SET status = 'pending', payload = NULL, updated_at = NOW() " +
         "WHERE challenge_date = $1 AND game_id = $2 AND status = 'pending' " +
         "AND updated_at < NOW() - INTERVAL '120 seconds' RETURNING challenge_date",
         [dateKey, gameId]
@@ -352,8 +395,8 @@ async function getDailyContent(sql, dateKey, gameId, builder) {
       );
       return payload;
     } catch (error) {
-      const retryAfter = error.retryAfterSeconds || 0;
-      const retryOffset = Math.max(0, Math.min(3480, retryAfter - 120));
+      const retryAfter = Number(error.retryAfterSeconds || 0);
+      const retryOffset = Math.max(0, Math.min(86280, retryAfter - 120));
       await sql.query(
         "UPDATE daily_game_content SET updated_at = NOW() + ($3::int * INTERVAL '1 second') " +
         "WHERE challenge_date = $1 AND game_id = $2 AND status = 'pending'",
@@ -366,15 +409,24 @@ async function getDailyContent(sql, dateKey, gameId, builder) {
   for (let attempt = 0; attempt < 12; attempt++) {
     await sleep(350);
     rows = await sql.query(
-      "SELECT status, payload FROM daily_game_content " +
+      "SELECT status, payload, updated_at FROM daily_game_content " +
       "WHERE challenge_date = $1 AND game_id = $2 LIMIT 1",
       [dateKey, gameId]
     );
-    if (rows[0]?.status === "ready" && rows[0]?.payload) return parseJson(rows[0].payload);
+    if (rows[0]?.status === "ready" && rows[0]?.payload) {
+      const cached = parseJson(rows[0].payload);
+      if (cached) return cached;
+    }
   }
-  throw new Error("Today's challenge is being prepared. Please retry in a moment.");
-}
 
+  const updatedAt = rows[0]?.updated_at ? new Date(rows[0].updated_at).getTime() : 0;
+  const reclaimAt = updatedAt ? updatedAt + 120000 : Date.now() + 15000;
+  const retryAfterSeconds = Math.max(5, Math.min(86400, Math.ceil((reclaimAt - Date.now()) / 1000)));
+  const error = new Error("Today's challenge is being prepared or is waiting for its provider's rate limit to reset.");
+  error.status = 503;
+  error.retryAfterSeconds = retryAfterSeconds;
+  throw error;
+}
 async function leaderboard(sql, gameId, dateKey, playerId) {
   const rows = await sql.query(
     "SELECT p.display_name, s.score, s.elapsed_seconds, (s.player_id = $3::uuid) AS is_me " +
@@ -450,6 +502,21 @@ async function completedResearchCount(sql, dateKey) {
   return Number(rows[0]?.total || 0);
 }
 
+function unavailablePayload(error, label) {
+  const retryAfterSeconds = Number(error?.retryAfterSeconds || 0);
+  const message = retryAfterSeconds > 0
+    ? label + " is temporarily unavailable or rate-limited. Please retry in about " + retryAfterSeconds + " seconds."
+    : label + " is temporarily unavailable. Please try again shortly.";
+  return { unavailable: true, error: message, retryAfterSeconds: retryAfterSeconds || null };
+}
+
+function applyRetryAfter(res, error) {
+  const seconds = Number(error?.retryAfterSeconds || 0);
+  if (Number.isFinite(seconds) && seconds > 0) {
+    res.setHeader("Retry-After", String(Math.max(1, Math.min(86400, Math.ceil(seconds)))));
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -462,71 +529,120 @@ export default async function handler(req, res) {
     const user = await requireUser(req);
     if (!user) return authRequired(res);
 
+    const body = req.method === "POST" ? (req.body || {}) : null;
+    const gameId = String(body?.gameId || "");
+    if (req.method === "POST") {
+      if (!["invention", "flag", "open_book"].includes(gameId)) {
+        return res.status(400).json({ error: "Unknown daily game." });
+      }
+      if (body.action !== "submit") {
+        return res.status(400).json({ error: "Unknown action." });
+      }
+    }
+
     const sql = makeDb();
     const dateKey = utcDateKey();
     await ensureProfile(sql, user);
 
-    const results = await Promise.all([
-      getDailyContent(sql, dateKey, "flag", () => buildFlagChallenge(sql, dateKey)),
-      getDailyContent(sql, dateKey, "open_book", () => buildOpenBookChallenge(dateKey)),
+    const needsFlag = req.method === "GET" || gameId === "flag";
+    const needsHistory = req.method === "GET" || gameId !== "flag";
+    const [flagResult, historyResult, scoreResult] = await Promise.allSettled([
+      needsFlag
+        ? getDailyContent(sql, dateKey, "flag", () => buildFlagChallenge(sql, dateKey))
+        : Promise.resolve(null),
+      needsHistory
+        ? getDailyContent(sql, dateKey, "open_book", () => buildOpenBookChallenge(dateKey))
+        : Promise.resolve(null),
       sql.query(
         "SELECT game_id, guess, score, correct, hints_used, elapsed_seconds, created_at " +
         "FROM daily_game_scores WHERE player_id = $1 AND challenge_date = $2",
         [user.id, dateKey]
       )
     ]);
-    const flagChallenge = results[0];
-    const historyChallenge = results[1];
-    const scoreRows = results[2];
+    if (scoreResult.status === "rejected") throw scoreResult.reason;
+
+    const flagChallenge = flagResult.status === "fulfilled" ? flagResult.value : null;
+    const historyChallenge = historyResult.status === "fulfilled" ? historyResult.value : null;
+    const flagError = flagResult.status === "rejected" ? flagResult.reason : null;
+    const historyError = historyResult.status === "rejected" ? historyResult.reason : null;
+    const scoreRows = scoreResult.value;
     const byId = Object.fromEntries(scoreRows.map(row => [row.game_id, row]));
     const whenAttempt = byId.invention || null;
     const flagAttempt = byId.flag || null;
     const researchAttempt = byId.open_book || null;
 
     if (req.method === "GET") {
-      const boards = await Promise.all([
+      const boards = await Promise.allSettled([
         leaderboard(sql, "invention", dateKey, user.id),
         leaderboard(sql, "flag", dateKey, user.id),
         completedResearchCount(sql, dateKey)
       ]);
+      const whenData = historyChallenge ? {
+        question: "What year did this historical milestone take place?",
+        event: historyChallenge.whenWasIt.event,
+        minimumYear: Math.min(1000, historyChallenge.whenWasIt.year),
+        maximumYear: new Date(dateKey + "T00:00:00Z").getUTCFullYear(),
+        sourceTitle: historyChallenge.whenWasIt.sourceTitle,
+        sourceUrl: historyChallenge.whenWasIt.sourceUrl,
+        sourceLabel: historyChallenge.whenWasIt.sourceLabel,
+        attempt: whenAttempt ? revealWhenWasIt(whenAttempt, historyChallenge) : null
+      } : {
+        question: "Today's historical milestone is temporarily unavailable.",
+        ...unavailablePayload(historyError, "When Was It?")
+      };
+
+      const flagData = flagChallenge ? {
+        title: flagChallenge.title,
+        instructions: flagChallenge.instructions,
+        difficultyLevel: flagChallenge.difficultyLevel,
+        difficultyLabel: flagChallenge.difficultyLabel,
+        items: flagChallenge.items.map(item => ({
+          id: item.id,
+          flagUrl: item.flagUrl,
+          options: item.options
+        })),
+        attempt: flagAttempt ? revealFlags(flagAttempt, flagChallenge) : null
+      } : {
+        title: "Name the Flag",
+        instructions: unavailablePayload(flagError, "Name the Flag").error,
+        items: [],
+        ...unavailablePayload(flagError, "Name the Flag")
+      };
+
+      const openBookData = historyChallenge ? {
+        ...historyChallenge.openBook,
+        completionCount: boards[2].status === "fulfilled" ? boards[2].value : 0,
+        attempt: researchAttempt ? revealOpenBook(researchAttempt) : null
+      } : {
+        title: "Open Book",
+        subtitle: unavailablePayload(historyError, "Open Book").error,
+        theme: "DAILY RESEARCH",
+        events: [],
+        prompts: [],
+        completionCount: 0,
+        ...unavailablePayload(historyError, "Open Book")
+      };
+
       return res.status(200).json({
         date: dateKey,
-        whenWasIt: {
-          question: "What year did this historical milestone take place?",
-          event: historyChallenge.whenWasIt.event,
-          minimumYear: Math.min(1000, historyChallenge.whenWasIt.year),
-          maximumYear: new Date(dateKey + "T00:00:00Z").getUTCFullYear(),
-          sourceTitle: historyChallenge.whenWasIt.sourceTitle,
-          sourceUrl: historyChallenge.whenWasIt.sourceUrl,
-          sourceLabel: historyChallenge.whenWasIt.sourceLabel,
-          attempt: whenAttempt ? revealWhenWasIt(whenAttempt, historyChallenge) : null
-        },
-        flag: {
-          title: flagChallenge.title,
-          instructions: flagChallenge.instructions,
-          items: flagChallenge.items.map(item => ({
-            id: item.id,
-            flagUrl: item.flagUrl,
-            options: item.options
-          })),
-          attempt: flagAttempt ? revealFlags(flagAttempt, flagChallenge) : null
-        },
-        openBook: {
-          ...historyChallenge.openBook,
-          completionCount: boards[2],
-          attempt: researchAttempt ? revealOpenBook(researchAttempt) : null
-        },
-        leaderboards: { invention: boards[0], flag: boards[1] }
+        whenWasIt: whenData,
+        flag: flagData,
+        openBook: openBookData,
+        leaderboards: {
+          invention: boards[0].status === "fulfilled" ? boards[0].value : [],
+          flag: boards[1].status === "fulfilled" ? boards[1].value : []
+        }
       });
     }
 
-    const body = req.body || {};
-    const gameId = String(body.gameId || "");
-    if (!["invention", "flag", "open_book"].includes(gameId)) {
-      return res.status(400).json({ error: "Unknown daily game." });
-    }
-    if (body.action !== "submit") {
-      return res.status(400).json({ error: "Unknown action." });
+    const challenge = gameId === "flag" ? flagChallenge : historyChallenge;
+    const challengeError = gameId === "flag" ? flagError : historyError;
+    if (!challenge) {
+      applyRetryAfter(res, challengeError);
+      return res.status(503).json({
+        error: unavailablePayload(challengeError, gameId === "flag" ? "Name the Flag" : "Today's history challenge").error,
+        retryAfterSeconds: Number(challengeError?.retryAfterSeconds || 0) || null
+      });
     }
 
     const prior = await sql.query(
@@ -541,17 +657,21 @@ export default async function handler(req, res) {
         : gameId === "flag"
           ? revealFlags(row, flagChallenge)
           : revealOpenBook(row);
+      const boards = gameId === "invention" || gameId === "flag"
+        ? await Promise.allSettled([
+            leaderboard(sql, "invention", dateKey, user.id),
+            leaderboard(sql, "flag", dateKey, user.id)
+          ])
+        : [];
       return res.status(200).json({
         alreadyPlayed: true,
         reveal,
-        leaderboards: gameId === "invention" || gameId === "flag"
-          ? {
-              invention: await leaderboard(sql, "invention", dateKey, user.id),
-              flag: await leaderboard(sql, "flag", dateKey, user.id)
-            }
-          : undefined,
+        leaderboards: boards.length ? {
+          invention: boards[0].status === "fulfilled" ? boards[0].value : [],
+          flag: boards[1].status === "fulfilled" ? boards[1].value : []
+        } : undefined,
         completionCount: gameId === "open_book"
-          ? await completedResearchCount(sql, dateKey)
+          ? await completedResearchCount(sql, dateKey).catch(() => 0)
           : undefined
       });
     }
@@ -590,7 +710,7 @@ export default async function handler(req, res) {
       correct = correctCount === flagChallenge.items.length;
     } else {
       const reflection = String(body.reflection || "")
-        .replace(/[\u0000-\u001f]/g, " ")
+        .replace(/[\\u0000-\\u001f]/g, " ")
         .trim();
       const sourceCandidates = Array.isArray(body.sources) ? body.sources : [];
       const conceptGroups = historyChallenge.openBook.events.map(event =>
@@ -640,21 +760,27 @@ export default async function handler(req, res) {
       return res.status(200).json({
         alreadyPlayed: !inserted.length,
         reveal,
-        completionCount: await completedResearchCount(sql, dateKey)
+        completionCount: await completedResearchCount(sql, dateKey).catch(() => 0)
       });
     }
+    const boards = await Promise.allSettled([
+      leaderboard(sql, "invention", dateKey, user.id),
+      leaderboard(sql, "flag", dateKey, user.id)
+    ]);
     return res.status(200).json({
       alreadyPlayed: !inserted.length,
       reveal,
       leaderboards: {
-        invention: await leaderboard(sql, "invention", dateKey, user.id),
-        flag: await leaderboard(sql, "flag", dateKey, user.id)
+        invention: boards[0].status === "fulfilled" ? boards[0].value : [],
+        flag: boards[1].status === "fulfilled" ? boards[1].value : []
       }
     });
   } catch (error) {
+    applyRetryAfter(res, error);
     console.error("SCTHRA daily games API error:", error);
     return res.status(503).json({
-      error: "Today's daily games are temporarily unavailable. Please retry shortly."
+      error: "Today's daily games are temporarily unavailable. Please retry shortly.",
+      retryAfterSeconds: Number(error?.retryAfterSeconds || 0) || null
     });
   }
 }
