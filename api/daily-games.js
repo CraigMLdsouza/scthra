@@ -531,8 +531,12 @@ export default async function handler(req, res) {
 
     const body = req.method === "POST" ? (req.body || {}) : null;
     const gameId = String(body?.gameId || "");
+    const requestedGame = req.method === "GET" ? String(req.query?.game || "all") : "";
+    if (req.method === "GET" && !["all", "when", "flag"].includes(requestedGame)) {
+      return res.status(400).json({ error: "Choose a valid daily game." });
+    }
     if (req.method === "POST") {
-      if (!["invention", "flag", "open_book"].includes(gameId)) {
+      if (!["invention", "flag"].includes(gameId)) {
         return res.status(400).json({ error: "Unknown daily game." });
       }
       if (body.action !== "submit") {
@@ -544,8 +548,12 @@ export default async function handler(req, res) {
     const dateKey = utcDateKey();
     await ensureProfile(sql, user);
 
-    const needsFlag = req.method === "GET" || gameId === "flag";
-    const needsHistory = req.method === "GET" || gameId !== "flag";
+    const needsFlag = req.method === "GET"
+      ? requestedGame === "all" || requestedGame === "flag"
+      : gameId === "flag";
+    const needsHistory = req.method === "GET"
+      ? requestedGame === "all" || requestedGame === "when"
+      : gameId === "invention";
     const [flagResult, historyResult, scoreResult] = await Promise.allSettled([
       needsFlag
         ? getDailyContent(sql, dateKey, "flag", () => buildFlagChallenge(sql, dateKey))
@@ -569,13 +577,11 @@ export default async function handler(req, res) {
     const byId = Object.fromEntries(scoreRows.map(row => [row.game_id, row]));
     const whenAttempt = byId.invention || null;
     const flagAttempt = byId.flag || null;
-    const researchAttempt = byId.open_book || null;
 
     if (req.method === "GET") {
       const boards = await Promise.allSettled([
-        leaderboard(sql, "invention", dateKey, user.id),
-        leaderboard(sql, "flag", dateKey, user.id),
-        completedResearchCount(sql, dateKey)
+        needsHistory ? leaderboard(sql, "invention", dateKey, user.id) : Promise.resolve([]),
+        needsFlag ? leaderboard(sql, "flag", dateKey, user.id) : Promise.resolve([])
       ]);
       const whenData = historyChallenge ? {
         question: "What year did this historical milestone take place?",
@@ -609,25 +615,11 @@ export default async function handler(req, res) {
         ...unavailablePayload(flagError, "Name the Flag")
       };
 
-      const openBookData = historyChallenge ? {
-        ...historyChallenge.openBook,
-        completionCount: boards[2].status === "fulfilled" ? boards[2].value : 0,
-        attempt: researchAttempt ? revealOpenBook(researchAttempt) : null
-      } : {
-        title: "Open Book",
-        subtitle: unavailablePayload(historyError, "Open Book").error,
-        theme: "DAILY RESEARCH",
-        events: [],
-        prompts: [],
-        completionCount: 0,
-        ...unavailablePayload(historyError, "Open Book")
-      };
 
       return res.status(200).json({
         date: dateKey,
-        whenWasIt: whenData,
-        flag: flagData,
-        openBook: openBookData,
+        whenWasIt: needsHistory ? whenData : null,
+        flag: needsFlag ? flagData : null,
         leaderboards: {
           invention: boards[0].status === "fulfilled" ? boards[0].value : [],
           flag: boards[1].status === "fulfilled" ? boards[1].value : []
@@ -654,25 +646,18 @@ export default async function handler(req, res) {
       const row = prior[0];
       const reveal = gameId === "invention"
         ? revealWhenWasIt(row, historyChallenge)
-        : gameId === "flag"
-          ? revealFlags(row, flagChallenge)
-          : revealOpenBook(row);
-      const boards = gameId === "invention" || gameId === "flag"
-        ? await Promise.allSettled([
-            leaderboard(sql, "invention", dateKey, user.id),
-            leaderboard(sql, "flag", dateKey, user.id)
-          ])
-        : [];
+        : revealFlags(row, flagChallenge);
+      const boards = await Promise.allSettled([
+        gameId === "invention" ? leaderboard(sql, "invention", dateKey, user.id) : Promise.resolve([]),
+        gameId === "flag" ? leaderboard(sql, "flag", dateKey, user.id) : Promise.resolve([])
+      ]);
       return res.status(200).json({
         alreadyPlayed: true,
         reveal,
-        leaderboards: boards.length ? {
+        leaderboards: {
           invention: boards[0].status === "fulfilled" ? boards[0].value : [],
           flag: boards[1].status === "fulfilled" ? boards[1].value : []
-        } : undefined,
-        completionCount: gameId === "open_book"
-          ? await completedResearchCount(sql, dateKey).catch(() => 0)
-          : undefined
+        }
       });
     }
 
@@ -708,32 +693,6 @@ export default async function handler(req, res) {
       guess = JSON.stringify(guesses);
       score = correctCount * 200;
       correct = correctCount === flagChallenge.items.length;
-    } else {
-      const reflection = String(body.reflection || "")
-        .replace(/[\u0000-\u001f]/g, " ")
-        .trim();
-      const sourceCandidates = Array.isArray(body.sources) ? body.sources : [];
-      const conceptGroups = historyChallenge.openBook.events.map(event =>
-        event.pages.map(page => page.url)
-      );
-      const allowedSources = conceptGroups.flat();
-      const sources = [...new Set(
-        sourceCandidates.map(value => String(value || ""))
-          .filter(value => allowedSources.includes(value))
-      )].slice(0, 6);
-      const conceptsCited = conceptGroups.filter(group =>
-        group.some(url => sources.includes(url))
-      ).length;
-
-      if (reflection.length < 120 || reflection.length > 1800) {
-        return res.status(400).json({ error: "Write a research note of 120–1,800 characters." });
-      }
-      if (sources.length < 2 || conceptsCited < 2) {
-        return res.status(400).json({ error: "Cite readings from at least two different concepts." });
-      }
-      guess = JSON.stringify({ reflection, sources });
-      score = 1000;
-      correct = true;
     }
 
     const inserted = await sql.query(
@@ -752,20 +711,10 @@ export default async function handler(req, res) {
 
     const reveal = gameId === "invention"
       ? revealWhenWasIt(row, historyChallenge)
-      : gameId === "flag"
-        ? revealFlags(row, flagChallenge)
-        : revealOpenBook(row);
-
-    if (gameId === "open_book") {
-      return res.status(200).json({
-        alreadyPlayed: !inserted.length,
-        reveal,
-        completionCount: await completedResearchCount(sql, dateKey).catch(() => 0)
-      });
-    }
+      : revealFlags(row, flagChallenge);
     const boards = await Promise.allSettled([
-      leaderboard(sql, "invention", dateKey, user.id),
-      leaderboard(sql, "flag", dateKey, user.id)
+      gameId === "invention" ? leaderboard(sql, "invention", dateKey, user.id) : Promise.resolve([]),
+      gameId === "flag" ? leaderboard(sql, "flag", dateKey, user.id) : Promise.resolve([])
     ]);
     return res.status(200).json({
       alreadyPlayed: !inserted.length,
