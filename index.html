@@ -3830,11 +3830,16 @@
       ContentAudio.toggle();
     });
 
-    document.getElementById('btn-games').addEventListener('click', (e) => {
+    document.getElementById('btn-games').addEventListener('click', async (e) => {
       e.stopPropagation();
-      window.location.href = CloudSync.session?.access_token
-        ? '/games.html'
-        : '/signin.html?next=%2Fgames.html';
+      try {
+        const { data } = await supabase.auth.getSession();
+        window.location.href = data.session
+          ? '/games.html'
+          : '/signin.html?next=%2Fgames.html';
+      } catch {
+        window.location.href = '/signin.html?next=%2Fgames.html';
+      }
     });
 
     document.getElementById('btn-like').addEventListener('click', (e) => {
