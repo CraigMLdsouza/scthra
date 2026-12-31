@@ -80,7 +80,9 @@ async function ensureCountryCatalog(sql) {
     for (const source of sources) {
       try {
         raw = await fetchJson(source.url, source.timeout);
-        if (Array.isArray(raw)) break;
+        if (Array.isArray(raw) && raw.length >= 170) break;
+        lastError = new Error("Country source returned an incomplete catalogue");
+        raw = null;
       } catch (error) {
         lastError = error;
         if (error.status === 429 && source.url.includes("restcountries.conventus.de")) {
@@ -465,7 +467,7 @@ export default async function handler(req, res) {
         whenWasIt: {
           question: "What year did this historical milestone take place?",
           event: historyChallenge.whenWasIt.event,
-          minimumYear: 1000,
+          minimumYear: Math.min(1000, historyChallenge.whenWasIt.year),
           maximumYear: new Date(dateKey + "T00:00:00Z").getUTCFullYear(),
           sourceTitle: historyChallenge.whenWasIt.sourceTitle,
           sourceUrl: historyChallenge.whenWasIt.sourceUrl,
