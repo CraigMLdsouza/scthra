@@ -6,7 +6,7 @@ export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  if(!["GET","POST"].includes(req.method))return res.status(405).json({error:"Method not allowed"});
  try{
- const user=await requireUser(req);if(!user)return authRequired(res);const db=neon(process.env.DATABASE_URL);
+ const user=await requireUser(req, res);if(!user)return authRequired(res);const db=neon(process.env.DATABASE_URL);
  const admin=!!user.email&&admins().includes(user.email.toLowerCase());
  const moderator=await db`SELECT role,availability,active FROM moderators WHERE user_id=${user.id} LIMIT 1`;
  if(!admin&&(!moderator.length||!moderator[0].active))return res.status(403).json({error:"This account is not an appointed moderator"});
