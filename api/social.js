@@ -10,6 +10,8 @@ export default async function handler(req,res){
  await sql`INSERT INTO profiles(player_id,display_name) VALUES(${user.id},${"Explorer "+user.id.slice(0,4).toUpperCase()}) ON CONFLICT(player_id) DO NOTHING`;
  if(req.method==="GET"){
   const id=String(req.query?.cardId||"");if(!UUID.test(id))return res.status(400).json({error:"Invalid card"});
+  const published = await sql`SELECT 1 FROM community_cards WHERE id = ${id} AND status = 'approved' LIMIT 1`;
+  if (!published.length) return res.status(404).json({error:"Card not found"});
   const [likes,mine,comments]=await Promise.all([
    sql`SELECT COUNT(*)::int total FROM community_card_likes WHERE card_id=${id}`,
    sql`SELECT 1 FROM community_card_likes WHERE card_id=${id} AND user_id=${user.id} LIMIT 1`,

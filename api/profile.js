@@ -17,7 +17,7 @@ export default async function handler(req,res){
   if(p[0].is_private&&p[0].player_id!==user.id&&!f.length)return res.status(200).json({profile:{...p[0],private_locked:true},cards:[],stats:null});
   const [cards,stats]=await Promise.all([
    sql`SELECT id,title,category,summary,image_url,published_at FROM community_cards WHERE author_id=${p[0].player_id} AND status='approved' ORDER BY published_at DESC LIMIT 24`,
-   sql`SELECT (SELECT COUNT(*)::int FROM profile_follows WHERE followed_id=${p[0].player_id}) followers,(SELECT COUNT(*)::int FROM profile_follows WHERE follower_id=${p[0].player_id}) following,(SELECT COUNT(*)::int FROM community_cards WHERE author_id=${p[0].player_id} AND status='approved') cards`
+   sql`SELECT (SELECT COUNT(*)::int FROM profile_follows WHERE followed_id=${p[0].player_id} AND status='accepted') followers,(SELECT COUNT(*)::int FROM profile_follows WHERE follower_id=${p[0].player_id} AND status='accepted') following,(SELECT COUNT(*)::int FROM community_cards WHERE author_id=${p[0].player_id} AND status='approved') cards`
   ]);
   return res.status(200).json({profile:p[0],cards,stats:stats[0],following:!!f.length,isMe:p[0].player_id===user.id});
  }
@@ -27,7 +27,7 @@ export default async function handler(req,res){
    sql`SELECT item_id,title,source_url,domain,accent,saved_at FROM saved_items WHERE player_id=${user.id} ORDER BY saved_at DESC LIMIT 200`,
    sql`SELECT preferences FROM user_preferences WHERE player_id=${user.id} LIMIT 1`,
    sql`SELECT id,kind,title,message,target_url,created_at,read_at FROM user_notifications WHERE user_id=${user.id} ORDER BY created_at DESC LIMIT 30`,
-   sql`SELECT (SELECT COUNT(*)::int FROM profile_follows WHERE followed_id=${user.id}) followers,(SELECT COUNT(*)::int FROM profile_follows WHERE follower_id=${user.id}) following,(SELECT COUNT(*)::int FROM community_cards WHERE author_id=${user.id} AND status='approved') cards`,
+   sql`SELECT (SELECT COUNT(*)::int FROM profile_follows WHERE followed_id=${user.id} AND status='accepted') followers,(SELECT COUNT(*)::int FROM profile_follows WHERE follower_id=${user.id} AND status='accepted') following,(SELECT COUNT(*)::int FROM community_cards WHERE author_id=${user.id} AND status='approved') cards`,
    sql`SELECT f.follower_id,p.display_name,p.username,p.avatar_url,f.created_at FROM profile_follows f JOIN profiles p ON p.player_id=f.follower_id WHERE f.followed_id=${user.id} AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50`
   ]);
   return res.status(200).json({profile:p[0],saved,preferences:prefs[0]?.preferences||null,notifications,stats:stats[0],followRequests});
