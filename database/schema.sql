@@ -87,7 +87,7 @@ CREATE INDEX IF NOT EXISTS country_flag_catalog_updated_idx
 
 CREATE TABLE IF NOT EXISTS daily_game_content (
   challenge_date DATE NOT NULL,
-  game_id VARCHAR(16) NOT NULL CHECK (game_id IN ('flag', 'open_book')),
+  game_id VARCHAR(16) NOT NULL CHECK (game_id IN ('flag', 'open_book', 'temperature')),
   status VARCHAR(12) NOT NULL CHECK (status IN ('pending', 'ready')),
   payload JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
