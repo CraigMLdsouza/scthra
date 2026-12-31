@@ -67,5 +67,11 @@ async function loadQueue(){
 }
 async function syncAuth(){const s=await supabase.auth.getSession();session=s.data.session;$("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";if(session)await loadQueue();else{ $("queue-meta").textContent="NOT SIGNED IN";$("queue").innerHTML='<div class="empty">Sign in with the authorised Google account to review submissions.</div>';}}
 $("auth-button").addEventListener("click",async()=>{if(session){await supabase.auth.signOut();location.reload();}else{const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/moderation.html"}});if(error)accessMessage(error.message);}});
-$("refresh").addEventListener("click",loadQueue);supabase.auth.onAuthStateChange((_event,next)=>{session=next;syncAuth();});syncAuth();
+$("refresh").addEventListener("click",loadQueue);supabase.auth.onAuthStateChange((_event,next)=>{
+ session=next;
+ $("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
+ if(session)setTimeout(loadQueue,0);
+ else{$("queue-meta").textContent="NOT SIGNED IN";$("queue").innerHTML='<div class="empty">Sign in with the authorised Google account to review submissions.</div>';}
+});
+syncAuth();
 </script></body></html>
