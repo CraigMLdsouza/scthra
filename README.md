@@ -42,6 +42,7 @@ Schema creation is idempotent and the tables are created with `CREATE TABLE IF N
 
 ## API
 
+- `GET /api/health`: database connectivity and application health check.
 - `GET /api/game`: today's location and top-10 leaderboard.
 - `GET /api/game?playerId=<uuid>`: today's challenge plus the current player's result.
 - `POST /api/game`: submit a temperature guess; the server calculates and stores the score.
