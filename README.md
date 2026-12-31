@@ -38,7 +38,7 @@ The Neon database contains:
 - `saved_items`: cloud-synced saved reading items.
 - `user_preferences`: recommendation weights and disabled source preferences.
 
-Schema creation is idempotent and the tables are created with `CREATE TABLE IF NOT EXISTS`.
+The canonical schema is versioned in `database/schema.sql`; all statements use `CREATE TABLE IF NOT EXISTS` so they can be safely reapplied.
 
 ## API
 
