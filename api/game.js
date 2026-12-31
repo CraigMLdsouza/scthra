@@ -40,7 +40,8 @@ async function ensureChallenge(db, dateKey) {
 
 async function ensureProfile(db, playerId, displayName) {
   const fallback = "Explorer " + playerId.slice(0, 4).toUpperCase();
-  const name = cleanName(displayName) || fallback;
+  const candidate = cleanName(displayName);
+  const name = candidate.length >= 2 ? candidate : fallback;
   await db`INSERT INTO profiles (player_id, display_name) VALUES (${playerId}, ${name})
     ON CONFLICT (player_id) DO UPDATE SET updated_at = NOW()`;
   return name;
