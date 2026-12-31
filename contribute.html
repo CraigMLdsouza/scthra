@@ -122,7 +122,14 @@ async function syncAuth(){
  else{setStatus("SIGN IN WITH GOOGLE TO CONTRIBUTE");$("submission-status").textContent="SIGN IN TO VIEW YOUR CARDS";}
 }
 $("auth-button").addEventListener("click",async()=>{if(session){await supabase.auth.signOut();location.reload();return;}const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/contribute.html"}});if(error)setStatus(error.message,true);});
-supabase.auth.onAuthStateChange((_event,next)=>{session=next;syncAuth();});
+supabase.auth.onAuthStateChange((_event,next)=>{
+ session=next;
+ $("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
+ $("submit-button").disabled=!session;
+ $("title").disabled=!session;
+ if(session){setStatus("SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT").toUpperCase());setTimeout(loadSubmissions,0);}
+ else{$("submission-status").textContent="SIGN IN TO VIEW YOUR CARDS";setStatus("SIGN IN WITH GOOGLE TO CONTRIBUTE");}
+});
 $("card-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!session){setStatus("SIGN IN WITH GOOGLE FIRST",true);return;}
  const sources=Array.from($("source-list").querySelectorAll(".source-row")).map(row=>({label:row.children[0].value,url:row.children[1].value})).filter(s=>s.url.trim());
