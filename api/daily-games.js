@@ -562,8 +562,9 @@ export default async function handler(req, res) {
 
     if (gameId === "invention") {
       const year = Number(body.guess);
+      const minimumYear = Math.min(1000, historyChallenge.whenWasIt.year);
       const maximumYear = new Date(dateKey + "T00:00:00Z").getUTCFullYear();
-      if (!Number.isInteger(year) || year < 1000 || year > maximumYear) {
+      if (!Number.isInteger(year) || year < minimumYear || year > maximumYear) {
         return res.status(400).json({ error: "Choose a valid year within the available range." });
       }
       guess = String(year);
