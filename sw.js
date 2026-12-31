@@ -1,4 +1,4 @@
-const CACHE = "scthra-shell-v4";
+const CACHE = "scthra-shell-v5";
 const SHELL = ["/","/signin.html","/games.html","/profile.html","/temperature.html","/about.html","/terms.html","/privacy.html","/cookies.html","/community-guidelines.html","/acceptable-use.html","/copyright.html","/contact.html","/data-requests.html","/security.html", "/legal.css","/manifest.webmanifest","/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
