@@ -319,11 +319,12 @@ async function getDailyContent(sql, dateKey, gameId, builder) {
       );
       return payload;
     } catch (error) {
-      const retrySeconds = error.retryAfterSeconds || 120;
+      const retryAfter = error.retryAfterSeconds || 0;
+      const retryOffset = Math.max(0, Math.min(3480, retryAfter - 120));
       await sql.query(
         "UPDATE daily_game_content SET updated_at = NOW() + ($3::int * INTERVAL '1 second') " +
         "WHERE challenge_date = $1 AND game_id = $2 AND status = 'pending'",
-        [dateKey, gameId, retrySeconds]
+        [dateKey, gameId, retryOffset]
       );
       throw error;
     }
