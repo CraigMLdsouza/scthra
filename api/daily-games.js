@@ -182,7 +182,9 @@ function safeWikipediaPage(page) {
   try {
     const parsed = new URL(pageUrl);
     if (parsed.protocol !== "https:" || parsed.hostname !== "en.wikipedia.org") return null;
-    return { title: title || "Wikipedia reading", url: parsed.href };
+    const description = String(page?.description || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 180);
+    const extract = String(page?.extract || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 520);
+    return { title: title || "Wikipedia reading", url: parsed.href, description, extract };
   } catch {
     return null;
   }
@@ -212,7 +214,7 @@ async function buildOpenBookChallenge(dateKey) {
       (lastError?.message || "no feed returned"));
   }
 
-  const pool = [...(feed.selected || []), ...(feed.events || []), ...(feed.births || []), ...(feed.deaths || []), ...(feed.holidays || [])]
+  const pool = [...(feed.selected || []), ...(feed.events || []), ...(feed.births || []), ...(feed.holidays || [])]
     .map(event => {
       const year = Number(event.year);
       const text = String(event.text || "").replace(/\s+/g, " ").trim();
@@ -232,10 +234,12 @@ async function buildOpenBookChallenge(dateKey) {
     throw new Error("The history feed did not provide enough usable entries for today's research trail.");
   }
 
-  const safePool = pool.filter(event =>
-    !/\b(genocide|massacre|terrorist|terrorism|suicide bombing|school shooting)\b/i.test(event.text)
+  const candidates = pool.filter(event =>
+    !/\b(genocide|massacre|terrorist|terrorism|suicide bombing|school shooting|mass shooting|bombing|assassinat(?:ion|ed)|murder(?:ed)?|killed|injured|hostage|airstrike|invasion|warfare|battle|coup|riot)\b/i.test(event.text)
   );
-  const candidates = safePool.length >= 3 ? safePool : pool;
+  if (candidates.length < 3) {
+    throw new Error("Today's history feed did not contain three suitable research readings. Please retry later.");
+  }
   const random = seededRandom(dateKey + ":scthra:open-book");
   const selected = shuffle(candidates, random).slice(0, 3);
   const monthDayUrl = "https://en.wikipedia.org/wiki/" +
@@ -247,7 +251,7 @@ async function buildOpenBookChallenge(dateKey) {
     id: index + 1,
     year: event.year,
     text: event.text.slice(0, 520),
-    pages: event.pages.length ? event.pages : [{ title: "This day in history", url: monthDayUrl }]
+    pages: event.pages.length ? event.pages : [{ title: "This day in history", url: monthDayUrl, description: "", extract: "" }]
   }));
 
   const inventionTerms = /\b(invent|invention|invented|patent|first flight|first powered|discovered|demonstrated|launched|opened|published|prototype|telephone|computer|engine|radio|laser|microprocessor)\b/i;
@@ -273,7 +277,7 @@ async function buildOpenBookChallenge(dateKey) {
         "Find a meaningful connection between at least two stories. It could be a shared idea, a cause-and-effect relationship or a revealing contrast.",
         "Write a short synthesis explaining what connects the stories and why that connection matters. Support it with details from at least two readings."
       ],
-      sourceLabel: "Wikimedia On this day feed"
+      sourceLabel: "Wikimedia On this day feed · Wikipedia content under CC BY-SA 4.0"
     }
   };
 }
