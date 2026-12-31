@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050507"><title>Contribute — SCTHRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--panel:#0d0d10;--ink:#f3f2ee;--soft:rgba(243,242,238,.72);--dim:rgba(243,242,238,.42);--line:rgba(255,255,255,.11);--gold:#e2b857;--gold-soft:rgba(226,184,87,.12);--mono:"JetBrains Mono",monospace;--sans:"Space Grotesk",sans-serif;--display:"Syne",sans-serif;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,rgba(226,184,87,.09),transparent 34rem),var(--bg);color:var(--ink);font-family:var(--sans)}
+a{color:inherit;text-decoration:none}.topbar{height:72px;padding:0 clamp(20px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(5,5,7,.82);backdrop-filter:blur(18px);z-index:10}
+.brand{font:12px var(--mono);letter-spacing:.26em}.nav{display:flex;align-items:center;gap:18px}.nav a{font:9px var(--mono);letter-spacing:.12em;color:var(--dim)}.nav a:hover{color:var(--gold)}
+.btn{border:1px solid var(--line);border-radius:999px;padding:11px 15px;background:transparent;color:var(--ink);font:9px var(--mono);letter-spacing:.12em;cursor:pointer}.btn.primary{background:var(--gold);border-color:var(--gold);color:#15120a;font-weight:700}.btn:disabled{opacity:.45;cursor:not-allowed}
+.shell{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:58px 0 100px}.eyebrow{color:var(--gold);font:9px var(--mono);letter-spacing:.24em;text-transform:uppercase}.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end;margin-bottom:42px}.hero h1{font:clamp(44px,7vw,76px)/.94 var(--serif);font-weight:400;letter-spacing:-.03em;margin:16px 0}.hero p{font-size:14px;line-height:1.8;color:var(--soft);max-width:600px}.hero-note{border-left:1px solid var(--gold);padding:6px 0 6px 20px;color:var(--soft);font-size:12px;line-height:1.8}.hero-note strong{display:block;color:var(--gold);font:9px var(--mono);letter-spacing:.16em;margin-bottom:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.65fr);gap:22px;align-items:start}.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));padding:clamp(20px,3vw,32px);box-shadow:0 25px 90px rgba(0,0,0,.22)}.panel h2{font:24px var(--serif);font-weight:400;margin:0 0 6px}.sub{font-size:11px;color:var(--dim);line-height:1.65;margin-bottom:26px}
+.field{margin:20px 0}.field label{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:var(--soft);font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}.field label small{color:var(--dim);font-size:8px}.field input,.field select,.field textarea,.source-row input{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:9px;padding:13px 14px;color:var(--ink);font:13px var(--sans);outline:none}.field textarea{min-height:130px;resize:vertical;line-height:1.7}.field textarea.long{min-height:230px}.field input:focus,.field select:focus,.field textarea:focus,.source-row input:focus{border-color:rgba(226,184,87,.65);box-shadow:0 0 0 3px rgba(226,184,87,.07)}.field select{appearance:none}.field option{background:#111;color:#fff}.hint{font-size:10px;line-height:1.6;color:var(--dim);margin-top:7px}.counter{text-align:right;color:var(--dim);font:8px var(--mono);margin-top:5px}
+.source-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px}.source-head span{color:var(--soft);font:9px var(--mono);letter-spacing:.13em}.source-list{display:grid;gap:9px}.source-row{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px}.source-row button{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--dim);padding:0 11px;cursor:pointer}
+.checks{border-top:1px solid var(--line);margin-top:24px;padding-top:20px;display:grid;gap:13px}.check{display:flex;gap:10px;align-items:flex-start;color:var(--soft);font-size:11px;line-height:1.6}.check input{accent-color:var(--gold);margin-top:3px}.submit-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:25px}.status{font:9px var(--mono);letter-spacing:.08em;color:var(--dim);line-height:1.6}
+.side{display:grid;gap:18px;position:sticky;top:92px}.side h3{font:9px var(--mono);letter-spacing:.16em;color:var(--gold);margin:0 0 14px}.preview{border:1px solid rgba(226,184,87,.24);border-radius:13px;padding:20px;background:linear-gradient(150deg,rgba(226,184,87,.08),rgba(255,255,255,.015));min-height:210px}.preview .category{font:8px var(--mono);letter-spacing:.16em;color:var(--gold)}.preview h4{font:26px/1.05 var(--serif);font-weight:400;margin:18px 0 12px}.preview p{font-size:11px;line-height:1.7;color:var(--soft);white-space:pre-wrap}
+.rules{display:grid;gap:12px}.rule{display:grid;grid-template-columns:20px 1fr;gap:10px;color:var(--soft);font-size:10px;line-height:1.6}.rule b{font:10px var(--mono);color:var(--gold)}
+.submissions{margin-top:52px}.submissions-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.submissions h2{font:30px var(--serif);font-weight:400;margin:0}.submission-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.submission{border:1px solid var(--line);border-radius:13px;padding:17px;background:rgba(255,255,255,.02)}.submission h3{font:18px var(--serif);font-weight:400;margin:0 0 10px}.submission p{font-size:10px;line-height:1.6;color:var(--dim)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:var(--gold);font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase}.empty{border:1px dashed var(--line);border-radius:13px;padding:24px;color:var(--dim);font-size:11px;grid-column:1/-1}
+@media(max-width:820px){.hero{grid-template-columns:1fr;gap:14px}.layout{grid-template-columns:1fr}.side{position:static;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){.topbar{height:62px;padding:0 16px}.nav{gap:10px}.nav a{display:none}.shell{width:calc(100% - 28px);padding:38px 0 70px}.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.source-row{grid-template-columns:1fr}.source-row button{padding:9px}.submit-row,.submissions-head{align-items:flex-start;flex-direction:column}.submission-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">SCTHRA</a>
+  <nav class="nav"><a href="/">DISCOVER</a><a href="/community-guidelines.html">STANDARDS</a><a href="#submissions">MY SUBMISSIONS</a><button id="auth-button" class="btn">CONTINUE WITH GOOGLE ↗</button></nav>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div><div class="eyebrow">THE SCTHRA KNOWLEDGE COMMUNITY</div><h1>Make knowledge<br><i>worth sharing.</i></h1><p>Contribute a concise, well-researched knowledge card. Every submission is reviewed before it can appear in the public discovery stream.</p></div>
+    <aside class="hero-note"><strong>EDITORIAL PROMISE</strong>Substance over virality. Evidence over assertion. Clarity over noise. SCTHRA is a learning archive, not an engagement farm.</aside>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <h2 id="form-title">Create a knowledge card</h2><p class="sub">Write for a curious reader. Make one clear idea understandable, useful and verifiable.</p>
+      <form id="card-form">
+        <div class="field"><label for="title">Card headline <small>10–120 characters</small></label><input id="title" name="title" maxlength="120" minlength="10" required placeholder="A precise, informative headline"></div>
+        <div class="field"><label for="category">Subject</label><select id="category" required>
+          <option value="">Choose a subject</option><option>AI</option><option>TECH</option><option>SCIENCE</option><option>BUSINESS</option><option>COSMOS</option><option>EARTH</option><option>ART</option><option>HISTORY</option><option>CULTURE</option><option>ARCHIVE</option><option>BOOKS</option>
+        </select></div>
+        <div class="field"><label for="summary">The idea in brief <small>80–280 characters</small></label><textarea id="summary" maxlength="280" minlength="80" rows="3" required placeholder="What should a reader understand after the first few seconds?"></textarea><div class="counter" id="summary-count">0 / 280</div></div>
+        <div class="field"><label for="body">Explain the knowledge <small>400–3,200 characters</small></label><textarea class="long" id="body" maxlength="3200" minlength="400" required placeholder="Explain the concept, context, evidence and relevant nuance. Use short paragraphs. Define specialist terms. Distinguish established facts from uncertainty."></textarea><p class="hint">Avoid unsupported claims, recycled summaries and filler. Explain why the idea is true or how the evidence supports it.</p><div class="counter" id="body-count">0 / 3,200</div></div>
+        <div class="field"><label for="takeaway">Key takeaway <small>60–500 characters</small></label><textarea id="takeaway" maxlength="500" minlength="60" rows="3" required placeholder="The single most important thing a reader should remember."></textarea><div class="counter" id="takeaway-count">0 / 500</div></div>
+        <div class="source-head"><span>REFERENCES & EVIDENCE · REQUIRED</span><button class="btn" id="add-source" type="button">＋ ADD SOURCE</button></div>
+        <div class="source-list" id="source-list"></div><p class="hint">Use direct, working HTTPS links. Prefer primary research, official datasets, academic institutions, museums, standards bodies and reputable specialist publications. One to five sources.</p>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="confirm-sources" required><span>I have opened and checked the cited sources. They support the claims made in this card.</span></label>
+          <label class="check"><input type="checkbox" id="confirm-original" required><span>This is my own explanation, or material I have permission to reuse. I have credited quotations and ideas.</span></label>
+          <label class="check"><input type="checkbox" id="confirm-rules" required><span>I have read and agree to the SCTHRA Community Standards. I am not submitting advertising, spam, misinformation or harmful material.</span></label>
+        </div>
+        <div class="submit-row"><div class="status" id="form-status" role="status">SIGN IN WITH GOOGLE TO CONTRIBUTE</div><button class="btn primary" id="submit-button" type="submit" disabled>SUBMIT FOR EDITORIAL REVIEW ↗</button></div>
+      </form>
+    </section>
+    <aside class="side">
+      <section class="panel"><h3>LIVE CARD PREVIEW</h3><div class="preview"><div class="category" id="preview-category">SCTHRA · KNOWLEDGE</div><h4 id="preview-title">Your headline will appear here</h4><p id="preview-summary">A strong summary tells the reader exactly what this card explains.</p></div></section>
+      <section class="panel"><h3>THE QUALITY BAR</h3><div class="rules">
+        <div class="rule"><b>01</b><span>One clear idea, explained accurately and with enough context.</span></div>
+        <div class="rule"><b>02</b><span>Claims supported by traceable, credible sources.</span></div>
+        <div class="rule"><b>03</b><span>Neutral, respectful, original writing. No clickbait or promotion.</span></div>
+        <div class="rule"><b>04</b><span>Honest treatment of uncertainty, limitations and disagreement.</span></div>
+        <div class="rule"><b>05</b><span>Human moderation before publication. Revisions may be requested.</span></div>
+      </div><p class="hint" style="margin-top:18px"><a href="/community-guidelines.html" style="color:var(--gold)">Read the full editorial standards ↗</a></p></section>
+    </aside>
+  </div>
+  <section class="submissions" id="submissions"><div class="submissions-head"><div><div class="eyebrow">YOUR CONTRIBUTION HISTORY</div><h2>My submissions</h2></div><div class="status" id="submission-status">SIGN IN TO VIEW YOUR CARDS</div></div><div class="submission-list" id="submission-list"><div class="empty">Your reviewed and pending cards will appear here.</div></div></section>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
+const $=id=>document.getElementById(id);
+let session=null,editingId=null,submissions=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(url,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(session?.access_token)headers.Authorization="Bearer "+session.access_token;const r=await fetch(url,{...options,headers});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d;}
+function sourceRow(label="",url=""){
+ const row=document.createElement("div");row.className="source-row";
+ const l=document.createElement("input");l.type="text";l.maxLength=120;l.placeholder="Source title / publisher";l.value=label;l.setAttribute("aria-label","Source title");
+ const u=document.createElement("input");u.type="url";u.placeholder="https://…";u.required=true;u.value=url;u.setAttribute("aria-label","Source URL");
+ const remove=document.createElement("button");remove.type="button";remove.textContent="REMOVE";remove.addEventListener("click",()=>{if($("source-list").children.length>1)row.remove();else{l.value="";u.value="";}});
+ row.append(l,u,remove);$("source-list").appendChild(row);
+}
+function setStatus(message,error=false){$("form-status").textContent=message;$("form-status").style.color=error?"#ff9b9b":"var(--dim)";}
+function updatePreview(){ $("preview-title").textContent=$("title").value.trim()||"Your headline will appear here";$("preview-summary").textContent=$("summary").value.trim()||"A strong summary tells the reader exactly what this card explains.";$("preview-category").textContent="SCTHRA · "+($("category").value||"KNOWLEDGE");}
+for(const [id,counter,max] of [["summary","summary-count",280],["body","body-count",3200],["takeaway","takeaway-count",500]])$(id).addEventListener("input",()=>{$(counter).textContent=$(id).value.length+" / "+max;if(id==="title"||id==="summary"||id==="category")updatePreview();});
+$("title").addEventListener("input",updatePreview);$("category").addEventListener("change",updatePreview);
+$("add-source").addEventListener("click",()=>{if($("source-list").children.length>=5){setStatus("MAXIMUM FIVE SOURCES",true);return;}sourceRow();});
+function resetForm(){editingId=null;$("card-form").reset();$("source-list").innerHTML="";sourceRow();$("form-title").textContent="Create a knowledge card";$("submit-button").textContent="SUBMIT FOR EDITORIAL REVIEW ↗";$("summary-count").textContent="0 / 280";$("body-count").textContent="0 / 3,200";$("takeaway-count").textContent="0 / 500";updatePreview();}
+function renderSubmissions(){
+ const host=$("submission-list");host.innerHTML="";
+ if(!submissions.length){host.innerHTML='<div class="empty">No submissions yet. Your first knowledge card can start here.</div>';return;}
+ for(const card of submissions){
+  const el=document.createElement("article");el.className="submission";
+  const title=document.createElement("h3");title.textContent=card.title;
+  const pill=document.createElement("span");pill.className="pill";pill.textContent=card.status.replaceAll("_"," ");
+  const desc=document.createElement("p");desc.textContent=card.moderation_note||("Submitted "+new Date(card.submitted_at).toLocaleDateString()+" · "+card.category);
+  el.append(title,pill,desc);
+  if(card.moderation_flags?.length){const f=document.createElement("p");f.textContent="Editorial checks: "+card.moderation_flags.join(" ");el.appendChild(f);}
+  if(card.status==="revision_requested"){const b=document.createElement("button");b.className="btn";b.type="button";b.textContent="EDIT & RESUBMIT";b.addEventListener("click",()=>startEdit(card));el.appendChild(b);}
+  host.appendChild(el);
+ }
+}
+function startEdit(card){
+ editingId=card.id;$("form-title").textContent="Revise your knowledge card";$("submit-button").textContent="RESUBMIT FOR EDITORIAL REVIEW ↗";
+ $("title").value=card.title;$("category").value=card.category;$("summary").value=card.summary;$("body").value=card.body;$("takeaway").value=card.key_takeaway;
+ $("confirm-sources").checked=true;$("confirm-original").checked=true;$("confirm-rules").checked=true;
+ $("source-list").innerHTML="";(card.sources||[]).forEach(s=>sourceRow(s.label,s.url));if(!card.sources?.length)sourceRow();
+ $("summary-count").textContent=$("summary").value.length+" / 280";$("body-count").textContent=$("body").value.length+" / 3,200";$("takeaway-count").textContent=$("takeaway").value.length+" / 500";updatePreview();window.scrollTo({top:0,behavior:"smooth"});
+}
+async function loadSubmissions(){
+ if(!session)return;
+ try{submissions=(await api("/api/cards?mine=1")).cards||[];renderSubmissions();$("submission-status").textContent=submissions.length+" SUBMISSION"+(submissions.length===1?"":"S");}
+ catch(e){$("submission-status").textContent=e.message;}
+}
+async function syncAuth(){
+ const result=await supabase.auth.getSession();session=result.data.session;
+ $("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
+ $("submit-button").disabled=!session;
+ $("title").disabled=!session;
+ if(session){setStatus("SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT").toUpperCase());await loadSubmissions();}
+ else{setStatus("SIGN IN WITH GOOGLE TO CONTRIBUTE");$("submission-status").textContent="SIGN IN TO VIEW YOUR CARDS";}
+}
+$("auth-button").addEventListener("click",async()=>{if(session){await supabase.auth.signOut();location.reload();return;}const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/contribute.html"}});if(error)setStatus(error.message,true);});
+supabase.auth.onAuthStateChange((_event,next)=>{session=next;syncAuth();});
+$("card-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!session){setStatus("SIGN IN WITH GOOGLE FIRST",true);return;}
+ const sources=Array.from($("source-list").querySelectorAll(".source-row")).map(row=>({label:row.children[0].value,url:row.children[1].value})).filter(s=>s.url.trim());
+ const payload={title:$("title").value,category:$("category").value,summary:$("summary").value,body:$("body").value,keyTakeaway:$("takeaway").value,sources,acceptedRules:$("confirm-sources").checked&&$("confirm-original").checked&&$("confirm-rules").checked,action:editingId?"revise":"submit",cardId:editingId};
+ $("submit-button").disabled=true;setStatus("SENDING TO THE EDITORIAL REVIEW QUEUE…");
+ try{const result=await api("/api/cards",{method:"POST",body:JSON.stringify(payload)});setStatus("SUBMITTED · A HUMAN MODERATOR WILL REVIEW THIS CARD");resetForm();await loadSubmissions();}
+ catch(err){setStatus(err.message,true);}
+ finally{$("submit-button").disabled=!session;}
+});
+sourceRow();updatePreview();syncAuth();
+</script>
+</body></html>
