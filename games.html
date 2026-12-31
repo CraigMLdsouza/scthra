@@ -60,7 +60,7 @@ const api=async(payload)=>{
  if(!response.ok)throw new Error(data.error||"Could not load today's mini-games.");
  return data;
 };
-const state={date:null,data:null,startedAt:null,timer:null,startPromise:null,submitting:false,hintsUsed:0,finished:false};
+const state={date:null,data:null,startedAt:null,timer:null,startPromise:null,submitting:false,hintPending:false,hintsUsed:0,finished:false};
 function choose(which){
  const invention=which==="invention";
  $("pick-invention").setAttribute("aria-selected",String(invention));
@@ -138,6 +138,7 @@ async function ensureStarted(){
    state.startedAt=Date.parse(result.startedAt);
    if(!Number.isFinite(state.startedAt))throw new Error("Could not start the timer. Please retry.");
    state.data.cryptic.startedAt=result.startedAt;
+   state.hintsUsed=Number(result.hintsUsed||0);
    runTimer();
    $("cryptic-feedback").textContent="THE CLOCK IS RUNNING. YOU HAVE SIXTY SECONDS.";
    return true;
@@ -160,22 +161,24 @@ async function submitCryptic(expired=false){
  $("cryptic-feedback").textContent=expired?"TIME UP · REVEALING TODAY'S ANSWER…":"CHECKING YOUR ANSWER…";
  try{
   if(!state.startedAt){const ok=await ensureStarted();if(!ok)return;}
-  const result=await api({action:"submit",gameId:"cryptic",guess:expired?"":$("cryptic-answer").value,hintsUsed:state.hintsUsed});
+  const result=await api({action:"submit",gameId:"cryptic",guess:expired?"":$("cryptic-answer").value});
   if(!result.reveal)throw new Error("The result was not returned.");
   showCryptic(result.reveal,expired?"TIME EXPIRED":(result.reveal.correct?"CORRECT":"NOT QUITE"));
   renderBoards(result.leaderboards);
  }catch(error){$("cryptic-feedback").textContent=error.message;$("submit-cryptic").disabled=false;}
  finally{state.submitting=false;}
 }
-function revealHint(number){
- if(state.finished||number!==state.hintsUsed+1)return;
- ensureStarted().then(ok=>{
-  if(!ok||state.finished)return;
-  state.hintsUsed=number;
-  $("cryptic-feedback").textContent=state.data.cryptic.hints[number-1];
-  $("hint-"+number).disabled=true;
-  if(number<3)$("hint-"+(number+1)).disabled=false;
- });
+async function revealHint(number){
+ if(state.finished||state.hintPending||number!==state.hintsUsed+1)return;
+ state.hintPending=true;$("hint-"+number).disabled=true;
+ try{
+  const ok=await ensureStarted();if(!ok||state.finished)return;
+  const result=await api({action:"hint",gameId:"cryptic"});
+  state.hintsUsed=Number(result.hintsUsed||number);
+  $("cryptic-feedback").textContent=result.hint;
+  if(state.hintsUsed<3)$("hint-"+(state.hintsUsed+1)).disabled=false;
+ }catch(error){$("cryptic-feedback").textContent=error.message;$("hint-"+number).disabled=false;}
+ finally{state.hintPending=false;}
 }
 async function boot(){
  $("today").textContent="LOADING TODAY'S CHALLENGES · UTC";
@@ -197,7 +200,14 @@ async function boot(){
   $("clue-left").textContent=puzzle.left;$("clue-left-label").textContent=puzzle.leftLabel;
   $("clue-right").textContent=puzzle.right;$("clue-right-label").textContent=puzzle.rightLabel;
   $("cryptic-prompt").textContent=puzzle.prompt;
-  for(let i=1;i<=3;i++)$("hint-"+i).onclick=()=>revealHint(i);
+  state.hintsUsed=Number(puzzle.hintsUsed||0);
+  for(let i=1;i<=3;i++){
+   $("hint-"+i).onclick=()=>revealHint(i);
+   if(i<=state.hintsUsed){
+    $("hint-"+i).disabled=true;
+    const hint=document.createElement("div");hint.className="feedback";hint.textContent=puzzle.revealedHints[i-1]||"HINT REVEALED";$("cryptic-game").querySelector(".hints").insertAdjacentElement("afterend",hint);
+   }else $("hint-"+i).disabled=i!==state.hintsUsed+1;
+  }
   $("cryptic-answer").addEventListener("focus",()=>ensureStarted());
   $("cryptic-answer").addEventListener("input",()=>ensureStarted());
   $("cryptic-answer").addEventListener("keydown",event=>{if(event.key==="Enter")submitCryptic(false)});
