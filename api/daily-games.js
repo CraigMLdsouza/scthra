@@ -513,7 +513,7 @@ export default async function handler(req, res) {
         ? getDailyContent(sql, dateKey, "flag", () => buildFlagChallenge(sql, dateKey))
         : Promise.resolve(null),
       needsHistory
-        ? getDailyContent(sql, dateKey, "open_book", () => buildHistoryChallenge(dateKey))
+        ? getDailyContent(sql, dateKey, "when", () => buildHistoryChallenge(dateKey))
         : Promise.resolve(null),
       sql.query(
         "SELECT game_id, guess, score, correct, hints_used, elapsed_seconds, created_at " +
