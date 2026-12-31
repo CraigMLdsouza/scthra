@@ -48,3 +48,26 @@ CREATE TABLE IF NOT EXISTS user_preferences (
   preferences JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS daily_game_scores (
+  player_id UUID NOT NULL REFERENCES profiles(player_id) ON DELETE CASCADE,
+  game_id VARCHAR(16) NOT NULL CHECK (game_id IN ('invention', 'cryptic')),
+  challenge_date DATE NOT NULL,
+  guess TEXT NOT NULL,
+  score SMALLINT NOT NULL CHECK (score BETWEEN 0 AND 1000),
+  correct BOOLEAN NOT NULL,
+  hints_used SMALLINT NOT NULL DEFAULT 0 CHECK (hints_used BETWEEN 0 AND 3),
+  elapsed_seconds SMALLINT NOT NULL DEFAULT 0 CHECK (elapsed_seconds BETWEEN 0 AND 60),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (player_id, game_id, challenge_date)
+);
+CREATE INDEX IF NOT EXISTS daily_game_scores_leaderboard_idx
+  ON daily_game_scores (game_id, challenge_date, score DESC, elapsed_seconds ASC, created_at ASC);
+
+CREATE TABLE IF NOT EXISTS daily_game_sessions (
+  player_id UUID NOT NULL REFERENCES profiles(player_id) ON DELETE CASCADE,
+  game_id VARCHAR(16) NOT NULL CHECK (game_id = 'cryptic'),
+  challenge_date DATE NOT NULL,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (player_id, game_id, challenge_date)
+);
