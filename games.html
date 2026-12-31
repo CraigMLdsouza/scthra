@@ -30,6 +30,7 @@ h1{font:clamp(50px,8vw,82px)/.95 var(--serif);font-weight:400;margin:14px 0 12px
 .game-card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#11110f,#080808);padding:19px;min-height:185px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}
 .game-card:hover,.game-card[aria-selected="true"]{border-color:#9d8050;transform:translateY(-2px)}
 .game-card[aria-selected="true"]{background:linear-gradient(145deg,#17140f,#090909)}
+.game-card:focus-visible,.action:focus-visible,.secondary:focus-visible,.flag-option:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .game-no{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}
 .game-card h2{font:31px var(--serif);font-weight:400;margin:23px 0 7px}
 .game-card p{font-size:11px;line-height:1.7;color:var(--muted);max-width:350px;margin:0}
