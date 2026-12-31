@@ -207,8 +207,25 @@ body, main, .shell, .wrap, #stream, #affinity-drawer, .playarea, .panel {
   .topbar, .top, header.top {
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(16px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    min-height: calc(62px + env(safe-area-inset-top));
+    height: auto;
   }
-  body { padding-bottom: env(safe-area-inset-bottom); }
+}
+#stream, #affinity-drawer {
+  scrollbar-width: thin;
+  scrollbar-color: #51483a transparent;
+}
+@media (max-width: 640px) {
+  .topbar .nav, header .nav {
+    gap: 9px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 72vw;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .topbar .nav a, header .nav a { flex: 0 0 auto; }
 }
 @media (max-width: 560px) {
   .page-back-wrap { width: calc(100% - 28px); margin-top: 10px; }
