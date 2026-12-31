@@ -34,30 +34,30 @@ a{color:inherit;text-decoration:none}.topbar{height:72px;padding:0 clamp(20px,5v
 <div class="page-back-wrap"><a class="site-back" href="/">← BACK TO DISCOVER</a></div>
 <main class="shell">
   <section class="hero">
-    <div><div class="eyebrow">THE SCTHRA KNOWLEDGE COMMUNITY</div><h1>Make knowledge<br><i>worth sharing.</i></h1><p>Contribute a concise, well-researched knowledge card. Every submission is reviewed before it can appear in the public discovery stream.</p></div>
-    <aside class="hero-note"><strong>EDITORIAL PROMISE</strong>Substance over virality. Evidence over assertion. Clarity over noise. SCTHRA is a learning archive, not an engagement farm.</aside>
+    <div><div class="eyebrow">THE SCTHRA KNOWLEDGE COMMUNITY</div><h1>Make knowledge<br><i>worth sharing.</i></h1><p>Share one clear idea, supported by sources. Every card is reviewed before publication.</p></div>
+    <aside class="hero-note"><strong>THE STANDARD</strong>One useful idea. Clear explanation. Traceable evidence.</aside>
   </section>
   <div class="layout">
     <section class="panel">
-      <h2 id="form-title">Create a knowledge card</h2><p class="sub">Write for a curious reader. Make one clear idea understandable, useful and verifiable.</p>
+      <h2 id="form-title">Create a knowledge card</h2><p class="sub">Explain one idea in plain language and cite where it comes from.</p>
       <form id="card-form">
         <div class="field"><label for="title">Card headline <small>10–120 characters</small></label><input id="title" name="title" maxlength="120" minlength="10" required placeholder="A precise, informative headline"></div>
         <div class="field"><label for="category">Subject</label><select id="category" required>
           <option value="">Choose a subject</option><option>AI</option><option>TECH</option><option>SCIENCE</option><option>BUSINESS</option><option>COSMOS</option><option>EARTH</option><option>ART</option><option>HISTORY</option><option>CULTURE</option><option>ARCHIVE</option><option>BOOKS</option>
         </select></div>
-        <div class="field"><label for="summary">The idea in brief <small>80–280 characters</small></label><textarea id="summary" maxlength="280" minlength="80" rows="3" required placeholder="What should a reader understand after the first few seconds?"></textarea><div class="counter" id="summary-count">0 / 280</div></div>
-        <div class="field"><label for="body">Explain the knowledge <small>400–3,200 characters</small></label><textarea class="long" id="body" maxlength="3200" minlength="400" required placeholder="Explain the concept, context, evidence and relevant nuance. Use short paragraphs. Define specialist terms. Distinguish established facts from uncertainty."></textarea><p class="hint">Avoid unsupported claims, recycled summaries and filler. Explain why the idea is true or how the evidence supports it.</p><div class="counter" id="body-count">0 / 3,200</div></div>
-        <div class="field"><label for="image-url">Optional card image URL <small>HTTPS · no upload</small></label><input id="image-url" type="url" placeholder="https://images.example.com/your-image.jpg"><p class="hint">Use a direct public image link you own or have permission to use. SCTHRA renders it from the original host; we do not store or re-upload the image.</p></div>
-        <div class="field"><label for="takeaway">Key takeaway <small>60–500 characters</small></label><textarea id="takeaway" maxlength="500" minlength="60" rows="3" required placeholder="The single most important thing a reader should remember."></textarea><div class="counter" id="takeaway-count">0 / 500</div></div>
+        <div class="field"><label for="summary">Short summary <small>80–280 characters</small></label><textarea id="summary" maxlength="280" minlength="80" rows="3" required placeholder="What should a reader take away?"></textarea><div class="counter" id="summary-count">0 / 280</div></div>
+        <div class="field"><label for="body">Explanation <small>400–3,200 characters</small></label><textarea class="long" id="body" maxlength="3200" minlength="400" required placeholder="Explain the idea, show what supports it and note any uncertainty. Use short paragraphs and define specialist terms."></textarea><p class="hint">Keep it focused. Support important claims with your references.</p><div class="counter" id="body-count">0 / 3,200</div></div>
+        <input id="image-url" type="hidden" value="">
+        <input id="takeaway" type="hidden" value="">
         <div class="source-head"><span>REFERENCES & EVIDENCE · REQUIRED</span><button class="btn" id="add-source" type="button">＋ ADD SOURCE</button></div>
-        <div class="source-list" id="source-list"></div><p class="hint">Use direct, working HTTPS links. Prefer primary research, official datasets, academic institutions, museums, standards bodies and reputable specialist publications. One to five sources.</p>
+        <div class="source-list" id="source-list"></div><p class="hint">Add 1–5 working HTTPS links. Prefer primary research, official data and established institutions.</p>
         <div class="checks">
-          <label class="check"><input type="checkbox" id="confirm-sources" required><span>I have opened and checked the cited sources. They support the claims made in this card.</span></label>
-          <label class="check"><input type="checkbox" id="confirm-original" required><span>This is my own explanation, or material I have permission to reuse. I have credited quotations and ideas.</span></label>
-          <label class="check"><input type="checkbox" id="confirm-rules" required><span>I have read and agree to the SCTHRA Community Standards. I am not submitting advertising, spam, misinformation or harmful material.</span></label>
-<label class="check"><input type="checkbox" id="confirm-policies" required><span>I confirm I am at least 18 and agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
+          <label class="check"><input type="checkbox" id="confirm-sources" required><span>I checked these sources and they support my claims.</span></label>
+          <label class="check"><input type="checkbox" id="confirm-original" required><span>This is my own work or material I may reuse. I have credited others.</span></label>
+          <label class="check"><input type="checkbox" id="confirm-rules" required><span>I agree to the Community Standards and will not submit spam, advertising or harmful content.</span></label>
+<label class="check"><input type="checkbox" id="confirm-policies" required><span>I am at least 18 and agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
         </div>
-        <div class="submit-row"><div class="status" id="form-status" role="status">CHECKING YOUR SESSION…</div><button class="btn primary" id="submit-button" type="submit" disabled>SUBMIT FOR EDITORIAL REVIEW ↗</button></div>
+        <div class="submit-row"><div class="status" id="form-status" role="status">CHECKING YOUR SESSION…</div><button class="btn primary" id="submit-button" type="submit" disabled>SUBMIT FOR REVIEW ↗</button></div>
       </form>
     </section>
     <aside class="side">
@@ -90,10 +90,10 @@ function sourceRow(label="",url=""){
 }
 function setStatus(message,error=false){$("form-status").textContent=message;$("form-status").style.color=error?"#ff9b9b":"var(--dim)";}
 function updatePreview(){ $("preview-title").textContent=$("title").value.trim()||"Your headline will appear here";$("preview-summary").textContent=$("summary").value.trim()||"A strong summary tells the reader exactly what this card explains.";$("preview-category").textContent="SCTHRA · "+($("category").value||"KNOWLEDGE");}
-for(const [id,counter,max] of [["summary","summary-count",280],["body","body-count",3200],["takeaway","takeaway-count",500]])$(id).addEventListener("input",()=>{$(counter).textContent=$(id).value.length+" / "+max;if(id==="title"||id==="summary"||id==="category")updatePreview();});
+for(const [id,counter,max] of [["summary","summary-count",280],["body","body-count",3200]])$(id).addEventListener("input",()=>{$(counter).textContent=$(id).value.length+" / "+max;if(id==="title"||id==="summary"||id==="category")updatePreview();});
 $("title").addEventListener("input",updatePreview);$("category").addEventListener("change",updatePreview);
 $("add-source").addEventListener("click",()=>{if($("source-list").children.length>=5){setStatus("MAXIMUM FIVE SOURCES",true);return;}sourceRow();});
-function resetForm(){editingId=null;$("card-form").reset();$("source-list").innerHTML="";sourceRow();$("form-title").textContent="Create a knowledge card";$("submit-button").textContent="SUBMIT FOR EDITORIAL REVIEW ↗";$("summary-count").textContent="0 / 280";$("body-count").textContent="0 / 3,200";$("takeaway-count").textContent="0 / 500";updatePreview();}
+function resetForm(){editingId=null;$("card-form").reset();$("source-list").innerHTML="";sourceRow();$("form-title").textContent="Create a knowledge card";$("submit-button").textContent="SUBMIT FOR EDITORIAL REVIEW ↗";$("summary-count").textContent="0 / 280";$("body-count").textContent="0 / 3,200";updatePreview();}
 function renderSubmissions(){
  const host=$("submission-list");host.innerHTML="";
  if(!submissions.length){host.innerHTML='<div class="empty">No submissions yet. Your first knowledge card can start here.</div>';return;}
@@ -113,7 +113,7 @@ function startEdit(card){
  $("title").value=card.title;$("image-url").value=card.image_url||"";$("category").value=card.category;$("summary").value=card.summary;$("body").value=card.body;$("takeaway").value=card.key_takeaway;
  $("confirm-sources").checked=true;$("confirm-original").checked=true;$("confirm-rules").checked=true;$("confirm-policies").checked=false;
  $("source-list").innerHTML="";(card.sources||[]).forEach(s=>sourceRow(s.label,s.url));if(!card.sources?.length)sourceRow();
- $("summary-count").textContent=$("summary").value.length+" / 280";$("body-count").textContent=$("body").value.length+" / 3,200";$("takeaway-count").textContent=$("takeaway").value.length+" / 500";updatePreview();window.scrollTo({top:0,behavior:"smooth"});
+ $("summary-count").textContent=$("summary").value.length+" / 280";$("body-count").textContent=$("body").value.length+" / 3,200";updatePreview();window.scrollTo({top:0,behavior:"smooth"});
 }
 async function loadSubmissions(){
  if(!session)return;
@@ -140,7 +140,7 @@ supabase.auth.onAuthStateChange((_event,next)=>{
 $("card-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!session){location.replace("/signin.html?next="+encodeURIComponent("/contribute.html"));return;}
  const sources=Array.from($("source-list").querySelectorAll(".source-row")).map(row=>({label:row.children[0].value,url:row.children[1].value})).filter(s=>s.url.trim());
- const payload={title:$("title").value,category:$("category").value,summary:$("summary").value,body:$("body").value,keyTakeaway:$("takeaway").value,sources,imageUrl:$("image-url").value.trim(),acceptedRules:$("confirm-sources").checked&&$("confirm-original").checked&&$("confirm-rules").checked,acceptedPolicies:$("confirm-policies").checked,action:editingId?"revise":"submit",cardId:editingId};
+ const payload={title:$("title").value,category:$("category").value,summary:$("summary").value,body:$("body").value,keyTakeaway:$("takeaway").value.trim()||$("summary").value.trim(),sources,imageUrl:$("image-url").value.trim(),acceptedRules:$("confirm-sources").checked&&$("confirm-original").checked&&$("confirm-rules").checked,acceptedPolicies:$("confirm-policies").checked,action:editingId?"revise":"submit",cardId:editingId};
  $("submit-button").disabled=true;setStatus("SENDING TO THE EDITORIAL REVIEW QUEUE…");
  try{const result=await api("/api/cards",{method:"POST",body:JSON.stringify(payload)});setStatus("SUBMITTED · A HUMAN MODERATOR WILL REVIEW THIS CARD");resetForm();await loadSubmissions();}
  catch(err){setStatus(err.message,true);}
