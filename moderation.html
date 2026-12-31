@@ -65,13 +65,13 @@ async function loadQueue(){
  try{const data=await api("/api/moderation");accessMessage("You are signed in as an authorised SCTHRA moderator. Review the full explanation and references before deciding.",false);$("queue-meta").textContent="REVIEWER · "+(session.user.email||"GOOGLE ACCOUNT");render(data.cards||[]);}
  catch(e){$("queue-meta").textContent="ACCESS RESTRICTED";$("queue").innerHTML='<div class="empty">'+esc(e.message)+'</div>';accessMessage(e.message+" The site owner must add the exact Google account email to the Vercel environment variable SCTHRA_MODERATOR_EMAILS, then redeploy.");}
 }
-async function syncAuth(){const s=await supabase.auth.getSession();session=s.data.session;$("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";if(session)await loadQueue();else{ $("queue-meta").textContent="NOT SIGNED IN";$("queue").innerHTML='<div class="empty">Sign in with the authorised Google account to review submissions.</div>';}}
-$("auth-button").addEventListener("click",async()=>{if(session){await supabase.auth.signOut();location.reload();}else{const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/moderation.html"}});if(error)accessMessage(error.message);}});
+async function syncAuth(){const s=await supabase.auth.getSession();session=s.data.session;if(!session){location.replace("/signin.html?next="+encodeURIComponent("/moderation.html"));return;}$("auth-button").textContent="ACCOUNT ↗";await loadQueue();}
+$("auth-button").addEventListener("click",()=>{location.href="/profile.html";});
 $("refresh").addEventListener("click",loadQueue);supabase.auth.onAuthStateChange((_event,next)=>{
  session=next;
- $("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
- if(session)setTimeout(loadQueue,0);
- else{$("queue-meta").textContent="NOT SIGNED IN";$("queue").innerHTML='<div class="empty">Sign in with the authorised Google account to review submissions.</div>';}
+ if(!session){location.replace("/signin.html?next="+encodeURIComponent("/moderation.html"));return;}
+ $("auth-button").textContent="ACCOUNT ↗";
+ if(_event==="SIGNED_IN")setTimeout(loadQueue,0);
 });
 syncAuth();
 </script></body></html>
