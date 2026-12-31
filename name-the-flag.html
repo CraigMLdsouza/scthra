@@ -120,7 +120,10 @@ function renderBoard(rows){
   });
 }
 function renderResult(reveal){
-  locked=true;selected=challenge.items.map((item,index)=>reveal.results[index]?.correct?item.answerCode:"");
+  locked=true;selected=challenge.items.map((item,index)=>{
+    const selectedName=reveal.results[index]?.selectedName||"";
+    return item.options.find(option=>option.name===selectedName)?.code||"";
+  });
   $("score").textContent=Number(reveal.score||0).toLocaleString()+" / 1,000";
   $("result-copy").textContent=reveal.correctCount+" of "+reveal.total+" flags correct. Come back tomorrow for a fresh set.";
   $("result").classList.add("show");
