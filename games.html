@@ -227,10 +227,17 @@ if (!session) {
         "Content-Type": "application/json",
         Authorization: "Bearer " + session.access_token
       },
-      ...(payload ? { body: JSON.stringify(payload) } : {})
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
+      signal: AbortSignal.timeout(15000)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Could not load today's challenges.");
+    if (!response.ok) {
+      const retryAfter = Number(response.headers.get("retry-after") || data.retryAfterSeconds || 0);
+      const waitMessage = retryAfter > 0
+        ? " Retry in about " + retryAfter.toLocaleString() + " seconds."
+        : "";
+      throw new Error((data.error || "Could not load today's challenges.") + waitMessage);
+    }
     return data;
   }
 
@@ -466,7 +473,7 @@ if (!session) {
     const host = $("research-grid");
     host.innerHTML = "";
 
-    book.events.forEach((event, index) => {
+    (Array.isArray(book.events) ? book.events : []).forEach((event, index) => {
       const card = document.createElement("article");
       card.className = "research-card";
       const top = document.createElement("div");
@@ -523,7 +530,7 @@ if (!session) {
 
     const prompts = $("research-prompts");
     prompts.innerHTML = "";
-    book.prompts.forEach((prompt, index) => {
+    (Array.isArray(book.prompts) ? book.prompts : []).forEach((prompt, index) => {
       const row = document.createElement("div");
       row.className = "research-step";
       const number = document.createElement("span");
@@ -583,43 +590,73 @@ if (!session) {
       state.data = data;
       $("today").textContent = data.date + " · UTC";
 
-      const when = data.whenWasIt;
+      const when = data.whenWasIt || {};
       $("when-date").textContent = data.date + " · UTC";
-      $("when-question").textContent = when.question;
-      $("when-event").textContent = when.event;
-      $("year-slider").min = when.minimumYear;
-      $("year-slider").max = when.maximumYear;
-      $("year-min-label").textContent = String(when.minimumYear);
-      $("year-max-label").textContent = String(when.maximumYear);
-      const startingYear = Math.min(when.maximumYear, Math.max(when.minimumYear, 1900));
-      $("year-slider").value = String(startingYear);
-      $("year-value").textContent = String(startingYear);
-      $("year-slider").addEventListener("input", () => {
-        $("year-value").textContent = $("year-slider").value;
-      });
-      $("submit-year").disabled = false;
-      $("submit-year").addEventListener("click", submitWhen);
-      renderLeaderboard("when-board", data.leaderboards.invention || []);
-      if (when.attempt) showWhenResult(when.attempt);
+      renderLeaderboard("when-board", data.leaderboards?.invention || []);
+      if (when.unavailable) {
+        $("when-question").textContent = "When Was It? is taking a short pause.";
+        $("when-event").textContent = when.error || "The history feed is temporarily unavailable. Please retry later.";
+        $("year-slider").disabled = true;
+        $("submit-year").disabled = true;
+        $("submit-year").textContent = "CHALLENGE UNAVAILABLE";
+      } else {
+        $("when-question").textContent = when.question;
+        $("when-event").textContent = when.event;
+        $("year-slider").min = when.minimumYear;
+        $("year-slider").max = when.maximumYear;
+        $("year-min-label").textContent = String(when.minimumYear);
+        $("year-max-label").textContent = String(when.maximumYear);
+        const startingYear = Math.min(when.maximumYear, Math.max(when.minimumYear, 1900));
+        $("year-slider").value = String(startingYear);
+        $("year-value").textContent = String(startingYear);
+        $("year-slider").disabled = false;
+        $("year-slider").addEventListener("input", () => {
+          $("year-value").textContent = $("year-slider").value;
+        });
+        $("submit-year").disabled = false;
+        $("submit-year").addEventListener("click", submitWhen);
+        if (when.attempt) showWhenResult(when.attempt);
+      }
 
+      const flag = data.flag || {};
       $("flag-date").textContent = data.date + " · UTC";
-      document.querySelector("#flag-game .tag").textContent =
-        "FIVE FLAGS · " + String(data.flag.difficultyLabel || "DAILY").toUpperCase();
-      $("flag-instructions").textContent = data.flag.instructions;
-      renderFlagItems(data.flag.items, data.flag.attempt);
-      renderLeaderboard("flag-board", data.leaderboards.flag || []);
-      $("submit-flags").addEventListener("click", submitFlags);
+      renderLeaderboard("flag-board", data.leaderboards?.flag || []);
+      if (flag.unavailable || !Array.isArray(flag.items) || !flag.items.length) {
+        document.querySelector("#flag-game .tag").textContent = "FIVE FLAGS · TEMPORARILY UNAVAILABLE";
+        $("flag-instructions").textContent = flag.error || "The country catalogue is temporarily unavailable. Please retry later.";
+        $("flag-grid").innerHTML = "";
+        $("submit-flags").disabled = true;
+        $("submit-flags").textContent = "CHALLENGE UNAVAILABLE";
+      } else {
+        document.querySelector("#flag-game .tag").textContent =
+          "FIVE FLAGS · " + String(flag.difficultyLabel || "DAILY").toUpperCase();
+        $("flag-instructions").textContent = flag.instructions;
+        renderFlagItems(flag.items, flag.attempt);
+        $("submit-flags").addEventListener("click", submitFlags);
+      }
 
-      renderOpenBook(data.openBook);
-      $("research-reflection").addEventListener("input", updateResearchControls);
-      $("submit-research").addEventListener("click", submitResearch);
+      const openBook = data.openBook || { title: "Open Book", events: [], prompts: [], unavailable: true };
+      renderOpenBook(openBook);
+      if (openBook.unavailable) {
+        $("research-reflection").disabled = true;
+        $("submit-research").disabled = true;
+        $("submit-research").textContent = "CHALLENGE UNAVAILABLE";
+        $("research-feedback").textContent = openBook.error || openBook.subtitle || "The daily research feed is temporarily unavailable.";
+      } else {
+        $("research-reflection").addEventListener("input", updateResearchControls);
+        $("submit-research").addEventListener("click", submitResearch);
+      }
     } catch (error) {
-      $("today").textContent = "CHALLENGE UNAVAILABLE";
+      $("today").textContent = "CHALLENGES TEMPORARILY UNAVAILABLE";
       $("when-question").textContent = "Today's challenges could not be loaded.";
       $("when-event").textContent = error.message;
       $("submit-year").disabled = true;
+      $("year-slider").disabled = true;
       $("submit-flags").disabled = true;
+      $("research-reflection").disabled = true;
       $("submit-research").disabled = true;
+      $("flag-instructions").textContent = error.message;
+      $("open-subtitle").textContent = error.message;
     }
   }
 
