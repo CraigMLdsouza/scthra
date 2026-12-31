@@ -189,12 +189,12 @@ textarea:focus{border-color:var(--gold)}
     </div>
     <div class="research-note">
       <h3>Your research note</h3>
-      <p class="note-hint">This is an open-book exercise, not a recall test. Use the linked readings. Explain the connection you found and cite at least two readings to complete today's trail.</p>
+      <p class="note-hint">This is an open-book exercise, not a recall test. Use the linked readings. Explain the connection you found and cite at least one reading from at least two different concepts to complete today's trail.</p>
       <textarea id="research-reflection" minlength="120" maxlength="1800" placeholder="What connects these three moments? What did you discover by reading beyond the short summaries?"></textarea>
-      <div class="note-meta"><span id="note-count">0 / 1,800 CHARACTERS</span><span id="source-count">0 SOURCES SELECTED</span></div>
+      <div class="note-meta"><span id="note-count">0 / 1,800 CHARACTERS</span><span id="source-count">0 READINGS · 0 CONCEPTS</span></div>
       <div class="note-actions">
         <button class="action" id="submit-research" type="button" disabled>SAVE RESEARCH NOTE ↗</button>
-        <span class="note-feedback" id="research-feedback">CITE AT LEAST TWO READINGS AND WRITE 120 CHARACTERS.</span>
+        <span class="note-feedback" id="research-feedback">CITE TWO DIFFERENT CONCEPTS AND WRITE 120 CHARACTERS.</span>
       </div>
       <div class="research-saved hidden" id="research-saved">
         <strong>RESEARCH TRAIL COMPLETED</strong>
@@ -422,14 +422,19 @@ if (!session) {
   function updateResearchControls() {
     const length = $("research-reflection").value.trim().length;
     const sources = state.researchSources.size;
+    const concepts = new Set(
+      [...document.querySelectorAll("input[data-reading]:checked")]
+        .map(input => input.dataset.conceptId)
+        .filter(Boolean)
+    ).size;
     $("note-count").textContent = length.toLocaleString() + " / 1,800 CHARACTERS";
-    $("source-count").textContent = sources + " SOURCES SELECTED";
-    $("submit-research").disabled = state.researchLocked || length < 120 || sources < 2;
+    $("source-count").textContent = sources + " READINGS · " + concepts + " CONCEPTS";
+    $("submit-research").disabled = state.researchLocked || length < 120 || concepts < 2;
     if (!state.researchLocked) {
       $("research-feedback").textContent = length < 120
         ? "WRITE AT LEAST 120 CHARACTERS."
-        : sources < 2
-          ? "CITE AT LEAST TWO READINGS."
+        : concepts < 2
+          ? "CITE AT LEAST TWO DIFFERENT CONCEPTS."
           : "READY TO SAVE YOUR RESEARCH NOTE.";
     }
   }
@@ -488,6 +493,7 @@ if (!session) {
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.dataset.reading = page.url;
+        checkbox.dataset.conceptId = String(event.id);
         checkbox.addEventListener("change", () => {
           if (checkbox.checked) state.researchSources.add(page.url);
           else state.researchSources.delete(page.url);
@@ -532,7 +538,7 @@ if (!session) {
     $("research-reflection").disabled = false;
     $("research-reflection").value = "";
     $("research-saved").classList.add("hidden");
-    $("research-feedback").textContent = "CITE AT LEAST TWO READINGS AND WRITE 120 CHARACTERS.";
+    $("research-feedback").textContent = "CITE TWO DIFFERENT CONCEPTS AND WRITE 120 CHARACTERS.";
     document.querySelectorAll("input[data-reading]").forEach(input => {
       input.checked = false;
       input.disabled = false;
