@@ -95,7 +95,7 @@ export default async function handler(req, res) {
       ON CONFLICT (player_id, challenge_date) DO NOTHING
       RETURNING guess_c, actual_c, points`;
     const result = inserted[0] || (await db`SELECT guess_c, actual_c, points FROM daily_scores WHERE player_id = ${playerId} AND challenge_date = ${dateKey} LIMIT 1`)[0];
-    return res.status(200).json({ ...result, alreadyPlayed: !inserted.length, leaderboard: await leaderboard(db, dateKey) });
+    return res.status(200).json({ ...result, alreadyPlayed: !inserted.length, leaderboard: await leaderboard(db, dateKey, playerId) });
   } catch (error) {
     console.error("SCTHRA game API error:", error);
     return res.status(503).json({ error: "The daily challenge is temporarily unavailable. Please try again shortly." });
