@@ -2,671 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050505">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080807">
 <title>Daily Games · SCTHRA</title>
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/logo.png">
+<link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/editorial.css">
 <style>
-:root{--bg:#050505;--panel:#0c0c0b;--panel2:#11110f;--ink:#f1eee7;--muted:#a49d91;--dim:#68635b;--line:#302b22;--gold:#c9a96e;--gold-soft:#c9a96e19;--green:#91b99b;--red:#cf8d80;--mono:"JetBrains Mono",monospace;--sans:Manrope,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+:root{--bg:#080807;--panel:#11100e;--ink:#eee9df;--muted:#aaa295;--dim:#746d62;--line:rgba(215,187,137,.18);--gold:#d3b27a}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#c9a96e13,transparent 38rem),var(--bg);color:var(--ink);font-family:var(--sans)}
-a{color:inherit;text-decoration:none}
-button,input,textarea{font:inherit}
-.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,5vw)}
-.brand{font:11px var(--mono);letter-spacing:.28em;display:flex;align-items:center;gap:10px}
-.brand img{width:25px;height:25px;object-fit:contain}
-.back{color:var(--gold);font:9px var(--mono);letter-spacing:.1em}
-.shell{width:min(1120px,calc(100% - 36px));margin:auto;padding:42px 0 90px}
-.eyebrow{font:9px var(--mono);letter-spacing:.22em;color:var(--gold)}
-h1{font:clamp(50px,8vw,82px)/.95 var(--serif);font-weight:400;margin:14px 0 12px}
-.intro{font-size:13px;color:var(--muted);line-height:1.8;max-width:650px}
-.date-row{display:flex;align-items:center;gap:10px;color:var(--dim);font:9px var(--mono);letter-spacing:.12em;margin:22px 0 28px}
-.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px #c9a96e88}
-.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.game-card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#11110f,#080808);padding:19px;min-height:185px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}
-.game-card:hover,.game-card[aria-selected="true"]{border-color:#9d8050;transform:translateY(-2px)}
-.game-card[aria-selected="true"]{background:linear-gradient(145deg,#17140f,#090909)}
-.game-card:focus-visible,.action:focus-visible,.secondary:focus-visible,.flag-option:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.game-no{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}
-.game-card h2{font:31px var(--serif);font-weight:400;margin:23px 0 7px}
-.game-card p{font-size:11px;line-height:1.7;color:var(--muted);max-width:350px;margin:0}
-.game-arrow{position:absolute;right:18px;top:16px;color:var(--gold);font:18px var(--mono)}
-.playarea{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#10100e,#080808);padding:clamp(20px,4vw,36px);min-height:390px}
-.play-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.tag{font:8px var(--mono);letter-spacing:.16em;color:var(--gold);border:1px solid #5e4c30;border-radius:99px;padding:7px 10px}
-.game-date{font:9px var(--mono);color:var(--dim);letter-spacing:.1em}
-.prompt{font:clamp(26px,4.5vw,42px)/1.15 var(--serif);font-weight:400;max-width:760px;margin:28px 0 10px}
-.sub{font-size:12px;color:var(--muted);line-height:1.75;max-width:760px}
-.year-display{text-align:center;font:clamp(50px,10vw,76px) var(--serif);color:var(--gold);margin:28px 0 6px}
-.year-range{display:flex;justify-content:space-between;color:var(--dim);font:9px var(--mono);margin:8px 0 20px}
-input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
-.action{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#17130c;font:9px var(--mono);letter-spacing:.13em;cursor:pointer;margin-top:20px;transition:filter .15s,transform .15s}
-.action:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
-.action:disabled{opacity:.42;cursor:not-allowed}
-.secondary{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#0b0b09;color:var(--muted);font:9px var(--mono);letter-spacing:.1em;cursor:pointer}
-.result{display:none;border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
-.result.show{display:block}
-.answer-year{font:48px var(--serif);color:var(--gold);margin:7px 0}
-.explain{font-size:12px;line-height:1.8;color:var(--muted);max-width:760px}
-.source{display:inline-block;margin-top:12px;color:var(--gold);font:9px var(--mono);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px}
-.leaderboard{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
-.leaderboard-heading{display:flex;justify-content:space-between;gap:10px;color:var(--gold);font:8px var(--mono);letter-spacing:.14em;margin-bottom:8px}
-.leader-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:11px}
-.leader-rank{font:9px var(--mono);color:var(--dim)}
-.leader-name{color:var(--muted)}
-.leader-row.is-me .leader-name,.leader-row.is-me strong{color:var(--gold)}
-.leader-row strong{font:12px var(--mono);color:var(--ink)}
-.leader-empty{padding:12px 0;color:var(--dim);font-size:11px}
-.flag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:24px}
-.flag-card{border:1px solid var(--line);border-radius:13px;background:#090909;padding:16px;min-width:0}
-.flag-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--dim);font:8px var(--mono);letter-spacing:.13em}
-.flag-image-wrap{height:124px;margin:12px 0 15px;display:grid;place-items:center;background:linear-gradient(145deg,#11110f,#080808);border:1px solid #24211c;border-radius:9px;padding:12px}
-.flag-image{display:block;max-width:100%;max-height:100px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 5px 12px #0008)}
-.flag-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.flag-option{min-width:0;min-height:39px;padding:8px 9px;border:1px solid var(--line);background:#0c0c0b;border-radius:8px;color:var(--muted);font-size:10px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
-.flag-option:hover{border-color:#8e754e;color:var(--ink)}
-.flag-option.selected{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
-.flag-option.correct{border-color:#56765c;background:#132017;color:#c1d7c4}
-.flag-option.incorrect{border-color:#87554b;background:#201210;color:#e4b7ad}
-.flag-option:disabled{cursor:default;opacity:1}
-.flag-result{font-size:10px;line-height:1.65;color:var(--muted);margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
-.flag-result.correct{color:var(--green)}
-.flag-result.incorrect{color:var(--red)}
-.flag-progress{font:9px var(--mono);color:var(--muted);letter-spacing:.1em;margin-top:16px}
-.score{text-align:center;font:34px var(--serif);color:var(--gold);margin:9px 0}
-.research-intro{font-size:12px;line-height:1.8;color:var(--muted);max-width:760px;margin:10px 0 24px}
-.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
-.research-card{border:1px solid var(--line);border-radius:13px;background:#090909;padding:17px;min-width:0}
-.research-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:8px var(--mono);letter-spacing:.12em;color:var(--gold)}
-.research-year{font:32px var(--serif);color:var(--ink);margin:13px 0 8px}
-.research-card p{font-size:11px;line-height:1.75;color:var(--muted);margin:0}
-.readings{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}
-.reading{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
-.reading a{color:var(--gold);font:9px var(--mono);letter-spacing:.04em;line-height:1.55;text-decoration:underline;text-underline-offset:3px}
-.reading-extract{grid-column:1/-1!important;color:var(--muted);font-size:10px;line-height:1.7;margin:0 0 5px}
-.reading-description{grid-column:1/-1!important;color:var(--dim);font-size:9px;line-height:1.6;margin:-2px 0 5px}
-.reading label{display:flex;align-items:center;gap:6px;color:var(--dim);font:8px var(--mono);letter-spacing:.05em;white-space:nowrap}
-.reading input{accent-color:var(--gold);margin:0}
-.research-steps{margin:25px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#090909}
-.research-steps h3{font:25px var(--serif);font-weight:400;margin:0 0 13px}
-.research-step{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:11px 0;color:var(--muted);font-size:11px;line-height:1.7}
-.research-step span{font:9px var(--mono);color:var(--gold);padding-top:2px}
-.research-note{margin-top:25px;border-top:1px solid var(--line);padding-top:20px}
-.research-note h3{font:30px var(--serif);font-weight:400;margin:0 0 8px}
-.note-hint{font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:12px}
-textarea{width:100%;min-height:145px;resize:vertical;padding:14px;border:1px solid var(--line);border-radius:10px;background:#080808;color:var(--ink);font:12px/1.8 var(--sans);outline:none}
-textarea:focus{border-color:var(--gold)}
-.note-meta{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;margin-top:8px}
-.note-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.note-feedback{font:9px var(--mono);color:var(--muted);letter-spacing:.08em;line-height:1.65}
-.research-saved{border:1px solid #536c57;border-radius:11px;padding:15px;background:#101810;margin-top:18px}
-.research-saved strong{font:9px var(--mono);letter-spacing:.12em;color:var(--green)}
-.research-saved p{font-size:11px;line-height:1.75;color:#c3d3c3;white-space:pre-wrap}
-.hidden{display:none!important}
-.footnote{margin-top:24px;border-top:1px solid var(--line);padding-top:15px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;line-height:1.8}
-@media(max-width:850px){.game-grid{grid-template-columns:1fr 1fr}.research-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.top{padding:0 15px}.shell{padding-top:30px}.game-grid{grid-template-columns:1fr}.game-card{min-height:145px}.game-card h2{margin-top:14px}.flag-grid,.research-grid{grid-template-columns:1fr}.play-head{align-items:flex-start;flex-direction:column}.flag-image-wrap{height:140px}.note-actions{align-items:flex-start;flex-direction:column;gap:5px}}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 48% -14%,rgba(211,178,122,.105),transparent 40rem),var(--bg);color:var(--ink);font-family:var(--site-sans)}
+body.auth-pending{visibility:hidden}
+.top{min-height:68px;padding:0 clamp(18px,5vw,68px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(8,8,7,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand{font:500 12px var(--site-mono);letter-spacing:.25em;color:var(--ink);text-decoration:none}
+.back{color:var(--muted);font:10px var(--site-mono);letter-spacing:.08em;text-decoration:none}
+.shell{width:min(1040px,calc(100% - 36px));margin:auto;padding:clamp(34px,6vw,66px) 0 90px}
+.eyebrow{font:9px var(--site-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font:clamp(48px,8vw,82px)/.94 var(--site-serif);font-weight:400;letter-spacing:-.03em;margin:16px 0}
+.intro{max-width:620px;color:var(--muted);font-size:14px;line-height:1.75;margin:0}
+.meta{display:flex;align-items:center;gap:12px;margin:25px 0 28px;color:var(--dim);font:9px var(--site-mono);letter-spacing:.12em;text-transform:uppercase}
+.meta::before{content:"";width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px #d3b27a80}
+.game-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game-card{position:relative;display:flex;flex-direction:column;min-height:280px;padding:25px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#14120f,#0b0b09);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.game-card:hover{transform:translateY(-3px);border-color:#9c8055;background:linear-gradient(145deg,#19150f,#0b0b09)}
+.game-card:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font:9px var(--site-mono);letter-spacing:.15em}
+.card-no{color:var(--dim)}
+.card-arrow{font:18px var(--site-mono)}
+.game-card h2{font:clamp(32px,4vw,42px)/1 var(--site-serif);font-weight:400;margin:54px 0 10px}
+.game-card p{max-width:370px;color:var(--muted);font-size:12px;line-height:1.75;margin:0}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:24px;color:var(--dim);font:8px var(--site-mono);letter-spacing:.12em}
+.card-cta{color:var(--gold)}
+.footnote{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font:9px/1.7 var(--site-mono);letter-spacing:.05em}
+@media(max-width:680px){.top{min-height:62px;padding:0 16px}.shell{width:calc(100% - 28px);padding-top:36px}.game-list{grid-template-columns:1fr}.game-card{min-height:230px;padding:21px}.game-card h2{margin-top:38px}}
 </style>
 </head>
-<body>
+<body class="auth-pending">
 <header class="top">
-  <a class="brand" href="/"><img src="/logo.png" alt=""><span>SCTHRA</span></a>
+  <a class="brand" href="/">SCTHRA</a>
   <a class="back" href="/">← BACK TO DISCOVER</a>
 </header>
 <main class="shell">
-  <div class="eyebrow">THE DAILY SIDE QUESTS</div>
-  <h1>Stay curious.<br><i>Play with ideas.</i></h1>
-  <p class="intro">Three daily ways to explore the world: recognise a flag, place a milestone in history, and connect ideas through open-book research.</p>
-  <div class="date-row"><span class="dot"></span><span id="today">LOADING DAILY CHALLENGES</span><span>·</span><span>NEW CONTENT EACH DAY</span></div>
-
-  <section class="game-grid" aria-label="Choose a daily game">
-    <button class="game-card" id="pick-when" aria-selected="true" type="button">
-      <span class="game-no">01 / HISTORY</span><span class="game-arrow">↗</span>
-      <h2>When Was It?</h2><p>Place a historical milestone in the right year. The closer your guess, the higher your score.</p>
-    </button>
-    <button class="game-card" id="pick-flag" aria-selected="false" type="button">
-      <span class="game-no">02 / GEOGRAPHY</span><span class="game-arrow">↗</span>
-      <h2>Name the Flag</h2><p>Five flags, four choices each. How well do you know the world?</p>
-    </button>
-    <button class="game-card" id="pick-open" aria-selected="false" type="button">
-      <span class="game-no">03 / RESEARCH</span><span class="game-arrow">↗</span>
-      <h2>Open Book</h2><p>Three moments from this date in history. Read, compare and connect the concepts.</p>
-    </button>
+  <div class="eyebrow">A DAILY PRACTICE</div>
+  <h1>A little room<br><i>for curiosity.</i></h1>
+  <p class="intro">Two short challenges. One sharpens your sense of history; the other tests how well you read the world.</p>
+  <div class="meta"><span id="today">DAILY CHALLENGES · UTC</span><span>·</span><span>ONE ATTEMPT EACH</span></div>
+  <section class="game-list" aria-label="Choose a daily game">
+    <a class="game-card" href="/when-was-it.html">
+      <div class="card-top"><span>HISTORY</span><span class="card-no">01 / 02</span></div>
+      <h2>When Was It?</h2>
+      <p>A milestone, a year and one informed guess. The closer you get, the more you score.</p>
+      <div class="card-bottom"><span>ONE GUESS · UP TO 1,000 POINTS</span><span class="card-cta">PLAY ↗</span></div>
+    </a>
+    <a class="game-card" href="/name-the-flag.html">
+      <div class="card-top"><span>GEOGRAPHY</span><span class="card-no">02 / 02</span></div>
+      <h2>Name the Flag</h2>
+      <p>Five flags. Four options each. See how many countries you can recognise.</p>
+      <div class="card-bottom"><span>FIVE QUESTIONS · UP TO 1,000 POINTS</span><span class="card-cta">PLAY ↗</span></div>
+    </a>
   </section>
-
-  <section class="playarea" id="when-game">
-    <div class="play-head"><span class="tag">DAILY HISTORY · ONE GUESS</span><span class="game-date" id="when-date"></span></div>
-    <h2 class="prompt" id="when-question">Loading today's milestone…</h2>
-    <p class="sub" id="when-event">Today's historical event will appear here.</p>
-    <div class="year-display" id="year-value">1900</div>
-    <input id="year-slider" type="range" min="1000" max="2026" value="1900" step="1" aria-label="Choose the year">
-    <div class="year-range"><span id="year-min-label">1000</span><span id="year-max-label">2026</span></div>
-    <button class="action" id="submit-year" type="button" disabled>LOCK IN YEAR ↗</button>
-    <div class="result" id="when-result" aria-live="polite">
-      <div class="tag">HISTORICAL REVEAL</div>
-      <div class="answer-year" id="actual-year"></div>
-      <p class="explain" id="when-explain"></p>
-      <a class="source" id="when-source" href="#" target="_blank" rel="noopener noreferrer">OPEN SOURCE ↗</a>
-      <div class="score" id="when-score"></div>
-    </div>
-    <section class="leaderboard">
-      <div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div>
-      <div id="when-board"><div class="leader-empty">Loading today's scores…</div></div>
-    </section>
-  </section>
-
-  <section class="playarea hidden" id="flag-game">
-    <div class="play-head"><span class="tag">FIVE FLAGS · ONE SUBMISSION</span><span class="game-date" id="flag-date"></span></div>
-    <h2 class="prompt">Can you name them all?</h2>
-    <p class="sub" id="flag-instructions">Look carefully at each flag and choose the country you think it represents. Each correct answer is worth 200 points.</p>
-    <div class="flag-progress" id="flag-progress">0 / 5 ANSWERED</div>
-    <div class="flag-grid" id="flag-grid"></div>
-    <button class="action" id="submit-flags" type="button" disabled>SUBMIT FIVE ANSWERS ↗</button>
-    <div class="result" id="flag-result" aria-live="polite">
-      <div class="tag">YOUR RESULT</div>
-      <div class="answer-year" id="flag-score"></div>
-      <p class="explain" id="flag-explain"></p>
-    </div>
-    <section class="leaderboard">
-      <div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div>
-      <div id="flag-board"><div class="leader-empty">Loading today's scores…</div></div>
-    </section>
-    <p class="footnote">COUNTRY NAMES AND FLAG IMAGES COME FROM THE REST COUNTRIES OPEN DATASET AND PUBLIC FLAG CDN.</p>
-  </section>
-
-  <section class="playarea hidden" id="openbook-game">
-    <div class="play-head"><span class="tag">DAILY RESEARCH TRAIL · OPEN BOOK</span><span class="game-date" id="open-date"></span></div>
-    <h2 class="prompt" id="open-title">Open Book</h2>
-    <p class="research-intro" id="open-subtitle">Today's research trail is being prepared…</p>
-    <div class="eyebrow" id="open-theme">A DAY IN HISTORY</div>
-    <div class="research-grid" id="research-grid"></div>
-    <div class="research-steps">
-      <h3>Follow the thread</h3>
-      <div id="research-prompts"></div>
-    </div>
-    <div class="research-note">
-      <h3>Your research note</h3>
-      <p class="note-hint">This is an open-book exercise, not a recall test. Use the linked readings. Explain the connection you found and cite at least one reading from at least two different concepts to complete today's trail.</p>
-      <textarea id="research-reflection" minlength="120" maxlength="1800" placeholder="What connects these three moments? What did you discover by reading beyond the short summaries?"></textarea>
-      <div class="note-meta"><span id="note-count">0 / 1,800 CHARACTERS</span><span id="source-count">0 READINGS · 0 CONCEPTS</span></div>
-      <div class="note-actions">
-        <button class="action" id="submit-research" type="button" disabled>SAVE RESEARCH NOTE ↗</button>
-        <span class="note-feedback" id="research-feedback">CITE TWO DIFFERENT CONCEPTS AND WRITE 120 CHARACTERS.</span>
-      </div>
-      <div class="research-saved hidden" id="research-saved">
-        <strong>RESEARCH TRAIL COMPLETED</strong>
-        <p id="saved-reflection"></p>
-      </div>
-      <p class="note-hint" id="research-completions"></p>
-    </div>
-  </section>
-
-  <div class="footnote">CHALLENGES ARE GENERATED FROM FREE PUBLIC DATA SOURCES AND CACHED IN SCTHRA'S DATABASE. EACH DAILY HISTORY FEED IS FETCHED ONCE AND REUSED BY EVERY PLAYER; THE COUNTRY CATALOGUE IS REFRESHED OCCASIONALLY, NOT ON EVERY VISIT. WIKIPEDIA EVENT SUMMARIES AND ABRIDGED ARTICLE EXTRACTS ARE ATTRIBUTED TO THEIR LINKED ARTICLES AND WIKIPEDIA CONTRIBUTORS, WITH REUSE UNDER <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0 ↗</a>. COUNTRY DATA AND FLAG ASSETS COME FROM REST COUNTRIES. PUBLIC APIS STILL HAVE FAIR-USE AND RATE-LIMIT POLICIES.</div>
+  <p class="footnote">NEW CHALLENGES ARRIVE AT 00:00 UTC. SCORES ARE SAVED TO YOUR SCTHRA ACCOUNT.</p>
 </main>
-
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase = createClient(
-  "https://timbenazljcooxmqckwa.supabase.co",
-  "sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe"
-);
-const session = (await supabase.auth.getSession()).data.session;
-if (!session) {
+const supabase = createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
+try {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session) {
+    location.replace("/signin.html?next=" + encodeURIComponent("/games.html"));
+  } else {
+    document.body.classList.remove("auth-pending");
+    document.getElementById("today").textContent = new Date().toISOString().slice(0,10) + " · UTC";
+  }
+} catch {
   location.replace("/signin.html?next=" + encodeURIComponent("/games.html"));
-} else {
-  const $ = id => document.getElementById(id);
-  const state = { data: null, selectedFlags: [], flagLocked: false, researchSources: new Set(), researchLocked: false };
-
-  async function api(payload) {
-    const response = await fetch("/api/daily-games", {
-      method: payload ? "POST" : "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + session.access_token
-      },
-      ...(payload ? { body: JSON.stringify(payload) } : {}),
-      signal: AbortSignal.timeout(15000)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const retryAfter = Number(response.headers.get("retry-after") || data.retryAfterSeconds || 0);
-      const baseMessage = data.error || "Could not load today's challenges.";
-      const waitMessage = retryAfter > 0 && !/retry in|retry after/i.test(baseMessage)
-        ? " Retry in about " + retryAfter.toLocaleString() + " seconds."
-        : "";
-      throw new Error(baseMessage + waitMessage);
-    }
-    return data;
-  }
-
-  function setGame(id) {
-    const ids = ["when", "flag", "open"];
-    ids.forEach(name => {
-      const active = name === id;
-      $("pick-" + name).setAttribute("aria-selected", String(active));
-      $(name + "-game").classList.toggle("hidden", !active);
-    });
-  }
-  $("pick-when").addEventListener("click", () => setGame("when"));
-  $("pick-flag").addEventListener("click", () => setGame("flag"));
-  $("pick-open").addEventListener("click", () => setGame("open"));
-
-  function renderLeaderboard(id, rows) {
-    const host = $(id);
-    host.innerHTML = "";
-    if (!rows || !rows.length) {
-      const empty = document.createElement("div");
-      empty.className = "leader-empty";
-      empty.textContent = "No scores yet today. Set the first mark.";
-      host.appendChild(empty);
-      return;
-    }
-    rows.forEach((row, index) => {
-      const item = document.createElement("div");
-      item.className = "leader-row" + (row.isMe ? " is-me" : "");
-      const rank = document.createElement("span");
-      rank.className = "leader-rank";
-      rank.textContent = String(index + 1).padStart(2, "0");
-      const name = document.createElement("span");
-      name.className = "leader-name";
-      name.textContent = row.displayName + (row.isMe ? " · YOU" : "");
-      const score = document.createElement("strong");
-      score.textContent = Number(row.score).toLocaleString();
-      item.append(rank, name, score);
-      host.appendChild(item);
-    });
-  }
-
-  function showWhenResult(result) {
-    $("year-value").textContent = String(result.guess);
-    $("actual-year").textContent = String(result.answerYear);
-    $("when-explain").textContent = result.explanation;
-    $("when-source").href = result.sourceUrl;
-    $("when-source").textContent = "SOURCE · " + (result.sourceLabel || "HISTORICAL REFERENCE") + " ↗";
-    $("when-score").textContent = Number(result.score).toLocaleString() +
-      " POINTS · " + Math.abs(Number(result.guess) - Number(result.answerYear)) + " YEARS OFF";
-    $("when-result").classList.add("show");
-    $("year-slider").disabled = true;
-    $("submit-year").disabled = true;
-    $("submit-year").textContent = "TODAY'S GUESS LOCKED";
-  }
-
-  async function submitWhen() {
-    const button = $("submit-year");
-    button.disabled = true;
-    button.textContent = "CHECKING YOUR GUESS…";
-    try {
-      const result = await api({ action: "submit", gameId: "invention", guess: Number($("year-slider").value) });
-      if (!result.reveal) throw new Error("The result was not returned.");
-      showWhenResult(result.reveal);
-      renderLeaderboard("when-board", result.leaderboards?.invention || []);
-    } catch (error) {
-      button.disabled = false;
-      button.textContent = "LOCK IN YEAR ↗";
-      $("when-event").textContent = error.message;
-    }
-  }
-
-  function updateFlagProgress() {
-    const count = state.selectedFlags.filter(Boolean).length;
-    $("flag-progress").textContent = count + " / 5 ANSWERED";
-    $("submit-flags").disabled = state.flagLocked || count !== 5;
-  }
-
-  function renderFlagItems(items, reveal) {
-    const host = $("flag-grid");
-    host.innerHTML = "";
-    state.selectedFlags = new Array(items.length).fill("");
-    state.flagLocked = Boolean(reveal);
-
-    items.forEach((item, index) => {
-      const result = reveal?.results?.[index] || null;
-      const card = document.createElement("article");
-      card.className = "flag-card";
-
-      const cardHead = document.createElement("div");
-      cardHead.className = "flag-card-head";
-      const number = document.createElement("span");
-      number.textContent = "FLAG " + String(index + 1).padStart(2, "0");
-      const points = document.createElement("span");
-      points.textContent = "200 PTS";
-      cardHead.append(number, points);
-
-      const imageWrap = document.createElement("div");
-      imageWrap.className = "flag-image-wrap";
-      const image = document.createElement("img");
-      image.className = "flag-image";
-      image.src = item.flagUrl;
-      image.alt = "Flag " + String(index + 1);
-      image.loading = "lazy";
-      image.decoding = "async";
-      imageWrap.appendChild(image);
-
-      const options = document.createElement("div");
-      options.className = "flag-options";
-      item.options.forEach(option => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "flag-option";
-        button.textContent = option.name;
-        button.setAttribute("aria-pressed", "false");
-        button.disabled = Boolean(result);
-        if (result && option.name === result.selectedName) {
-          button.classList.add(result.correct ? "correct" : "incorrect");
-          button.setAttribute("aria-pressed", "true");
-        }
-        if (result && option.name === result.answerName) button.classList.add("correct");
-        button.addEventListener("click", () => {
-          if (state.flagLocked) return;
-          state.selectedFlags[index] = option.code;
-          Array.from(options.querySelectorAll("button")).forEach((candidate, optionIndex) => {
-            const selected = item.options[optionIndex].code === option.code;
-            candidate.classList.toggle("selected", selected);
-            candidate.setAttribute("aria-pressed", String(selected));
-          });
-          updateFlagProgress();
-        });
-        options.appendChild(button);
-      });
-
-      card.append(cardHead, imageWrap, options);
-      if (result) {
-        const feedback = document.createElement("div");
-        feedback.className = "flag-result " + (result.correct ? "correct" : "incorrect");
-        feedback.textContent = (result.correct ? "CORRECT · " : "THE FLAG WAS · ") +
-          result.answerName + (result.correct ? "" : " · YOU CHOSE " + result.selectedName);
-        card.appendChild(feedback);
-      }
-      host.appendChild(card);
-    });
-
-    if (reveal) {
-      $("flag-progress").textContent = reveal.correctCount + " / " + reveal.total + " CORRECT";
-      $("submit-flags").disabled = true;
-      $("submit-flags").textContent = "TODAY'S FLAGS COMPLETED";
-      $("flag-score").textContent = Number(reveal.score).toLocaleString() + " / 1,000 POINTS";
-      $("flag-explain").textContent = "You identified " + reveal.correctCount +
-        " of " + reveal.total + " flags. New flags arrive with tomorrow's challenge.";
-      $("flag-result").classList.add("show");
-    } else {
-      $("submit-flags").textContent = "SUBMIT FIVE ANSWERS ↗";
-      updateFlagProgress();
-    }
-  }
-
-  async function submitFlags() {
-    if (state.flagLocked || state.selectedFlags.some(value => !value)) return;
-    const button = $("submit-flags");
-    button.disabled = true;
-    button.textContent = "CHECKING FLAGS…";
-    try {
-      const result = await api({ action: "submit", gameId: "flag", answers: state.selectedFlags });
-      if (!result.reveal) throw new Error("The result was not returned.");
-      state.flagLocked = true;
-      renderFlagItems(state.data.flag.items, result.reveal);
-      renderLeaderboard("flag-board", result.leaderboards?.flag || []);
-    } catch (error) {
-      button.disabled = false;
-      button.textContent = "SUBMIT FIVE ANSWERS ↗";
-      $("flag-instructions").textContent = error.message;
-    }
-  }
-
-  function uniqueReadings(events) {
-    const seen = new Set();
-    const readings = [];
-    events.forEach(event => event.pages.forEach(page => {
-      if (!seen.has(page.url)) {
-        seen.add(page.url);
-        readings.push(page);
-      }
-    }));
-    return readings;
-  }
-
-  function updateResearchControls() {
-    const length = $("research-reflection").value.trim().length;
-    const sources = state.researchSources.size;
-    const concepts = new Set(
-      [...document.querySelectorAll("input[data-reading]:checked")]
-        .map(input => input.dataset.conceptId)
-        .filter(Boolean)
-    ).size;
-    $("note-count").textContent = length.toLocaleString() + " / 1,800 CHARACTERS";
-    $("source-count").textContent = sources + " READINGS · " + concepts + " CONCEPTS";
-    $("submit-research").disabled = state.researchLocked || length < 120 || sources < 2 || concepts < 2;
-    if (!state.researchLocked) {
-      $("research-feedback").textContent = length < 120
-        ? "WRITE AT LEAST 120 CHARACTERS."
-        : sources < 2
-          ? "SELECT AT LEAST TWO DISTINCT READINGS."
-          : concepts < 2
-            ? "CITE AT LEAST TWO DIFFERENT CONCEPTS."
-            : "READY TO SAVE YOUR RESEARCH NOTE.";
-    }
-  }
-
-  function showResearchResult(result) {
-    state.researchLocked = true;
-    state.researchSources = new Set(result.sources || []);
-    $("research-reflection").value = result.reflection;
-    $("research-reflection").disabled = true;
-    document.querySelectorAll("input[data-reading]").forEach(input => {
-      input.disabled = true;
-      input.checked = result.sources.includes(input.dataset.reading);
-    });
-    $("submit-research").disabled = true;
-    $("submit-research").textContent = "RESEARCH NOTE SAVED";
-    $("research-feedback").textContent = "TODAY'S OPEN BOOK TRAIL IS COMPLETE.";
-    $("saved-reflection").textContent = result.reflection;
-    $("research-saved").classList.remove("hidden");
-    updateResearchControls();
-  }
-
-  function renderOpenBook(book) {
-    $("open-title").textContent = book.title || "Open Book";
-    $("open-subtitle").textContent = book.subtitle;
-    $("open-theme").textContent = book.theme;
-    $("open-date").textContent = state.data.date + " · UTC";
-    const host = $("research-grid");
-    host.innerHTML = "";
-
-    (Array.isArray(book.events) ? book.events : []).forEach((event, index) => {
-      const card = document.createElement("article");
-      card.className = "research-card";
-      const top = document.createElement("div");
-      top.className = "research-card-top";
-      const label = document.createElement("span");
-      label.textContent = "CONCEPT " + String(index + 1).padStart(2, "0");
-      const year = document.createElement("span");
-      year.textContent = "YEAR " + event.year;
-      top.append(label, year);
-      const eventYear = document.createElement("div");
-      eventYear.className = "research-year";
-      eventYear.textContent = String(event.year);
-      const text = document.createElement("p");
-      text.textContent = event.text;
-      const readings = document.createElement("div");
-      readings.className = "readings";
-      event.pages.forEach(page => {
-        const row = document.createElement("div");
-        row.className = "reading";
-        const link = document.createElement("a");
-        link.href = page.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "READ · " + page.title;
-        const labelWrap = document.createElement("label");
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.dataset.reading = page.url;
-        checkbox.dataset.conceptId = String(event.id);
-        checkbox.addEventListener("change", () => {
-          if (checkbox.checked) state.researchSources.add(page.url);
-          else state.researchSources.delete(page.url);
-          updateResearchControls();
-        });
-        labelWrap.append(checkbox, document.createTextNode("CITE"));
-        row.append(link, labelWrap);
-        if (page.description) {
-          const description = document.createElement("p");
-          description.className = "reading-description";
-          description.textContent = page.description;
-          row.appendChild(description);
-        }
-        if (page.extract) {
-          const extract = document.createElement("p");
-          extract.className = "reading-extract";
-          extract.textContent = page.extract;
-          row.appendChild(extract);
-        }
-        readings.appendChild(row);
-      });
-      card.append(top, eventYear, text, readings);
-      host.appendChild(card);
-    });
-
-    const prompts = $("research-prompts");
-    prompts.innerHTML = "";
-    (Array.isArray(book.prompts) ? book.prompts : []).forEach((prompt, index) => {
-      const row = document.createElement("div");
-      row.className = "research-step";
-      const number = document.createElement("span");
-      number.textContent = "0" + (index + 1);
-      const description = document.createElement("div");
-      description.textContent = prompt;
-      row.append(number, description);
-      prompts.appendChild(row);
-    });
-
-    $("research-completions").textContent =
-      Number(book.completionCount || 0).toLocaleString() + " research trails completed today.";
-    state.researchSources.clear();
-    $("research-reflection").disabled = false;
-    $("research-reflection").value = "";
-    $("research-saved").classList.add("hidden");
-    $("research-feedback").textContent = "CITE TWO DIFFERENT CONCEPTS AND WRITE 120 CHARACTERS.";
-    document.querySelectorAll("input[data-reading]").forEach(input => {
-      input.checked = false;
-      input.disabled = false;
-    });
-
-    if (book.attempt) showResearchResult(book.attempt);
-    else {
-      state.researchLocked = false;
-      updateResearchControls();
-    }
-  }
-
-  async function submitResearch() {
-    if (state.researchLocked) return;
-    const button = $("submit-research");
-    button.disabled = true;
-    button.textContent = "SAVING YOUR NOTE…";
-    try {
-      const result = await api({
-        action: "submit",
-        gameId: "open_book",
-        reflection: $("research-reflection").value,
-        sources: [...state.researchSources]
-      });
-      if (!result.reveal) throw new Error("The research note was not returned.");
-      showResearchResult(result.reveal);
-      $("research-completions").textContent =
-        Number(result.completionCount || 0).toLocaleString() + " research trails completed today.";
-    } catch (error) {
-      button.disabled = false;
-      button.textContent = "SAVE RESEARCH NOTE ↗";
-      $("research-feedback").textContent = error.message;
-    }
-  }
-
-  async function boot() {
-    $("today").textContent = "LOADING TODAY'S CHALLENGES · UTC";
-    try {
-      const data = await api();
-      state.data = data;
-      $("today").textContent = data.date + " · UTC";
-
-      const when = data.whenWasIt || {};
-      $("when-date").textContent = data.date + " · UTC";
-      renderLeaderboard("when-board", data.leaderboards?.invention || []);
-      if (when.unavailable) {
-        $("when-question").textContent = "When Was It? is taking a short pause.";
-        $("when-event").textContent = when.error || "The history feed is temporarily unavailable. Please retry later.";
-        $("year-slider").disabled = true;
-        $("submit-year").disabled = true;
-        $("submit-year").textContent = "CHALLENGE UNAVAILABLE";
-      } else {
-        $("when-question").textContent = when.question;
-        $("when-event").textContent = when.event;
-        $("year-slider").min = when.minimumYear;
-        $("year-slider").max = when.maximumYear;
-        $("year-min-label").textContent = String(when.minimumYear);
-        $("year-max-label").textContent = String(when.maximumYear);
-        const startingYear = Math.min(when.maximumYear, Math.max(when.minimumYear, 1900));
-        $("year-slider").value = String(startingYear);
-        $("year-value").textContent = String(startingYear);
-        $("year-slider").disabled = false;
-        $("year-slider").addEventListener("input", () => {
-          $("year-value").textContent = $("year-slider").value;
-        });
-        $("submit-year").disabled = false;
-        $("submit-year").addEventListener("click", submitWhen);
-        if (when.attempt) showWhenResult(when.attempt);
-      }
-
-      const flag = data.flag || {};
-      $("flag-date").textContent = data.date + " · UTC";
-      renderLeaderboard("flag-board", data.leaderboards?.flag || []);
-      if (flag.unavailable || !Array.isArray(flag.items) || !flag.items.length) {
-        document.querySelector("#flag-game .tag").textContent = "FIVE FLAGS · TEMPORARILY UNAVAILABLE";
-        $("flag-instructions").textContent = flag.error || "The country catalogue is temporarily unavailable. Please retry later.";
-        $("flag-grid").innerHTML = "";
-        $("submit-flags").disabled = true;
-        $("submit-flags").textContent = "CHALLENGE UNAVAILABLE";
-      } else {
-        document.querySelector("#flag-game .tag").textContent =
-          "FIVE FLAGS · " + String(flag.difficultyLabel || "DAILY").toUpperCase();
-        $("flag-instructions").textContent = flag.instructions;
-        renderFlagItems(flag.items, flag.attempt);
-        $("submit-flags").addEventListener("click", submitFlags);
-      }
-
-      const openBook = data.openBook || { title: "Open Book", events: [], prompts: [], unavailable: true };
-      renderOpenBook(openBook);
-      if (openBook.unavailable) {
-        $("research-reflection").disabled = true;
-        $("submit-research").disabled = true;
-        $("submit-research").textContent = "CHALLENGE UNAVAILABLE";
-        $("research-feedback").textContent = openBook.error || openBook.subtitle || "The daily research feed is temporarily unavailable.";
-      } else {
-        $("research-reflection").addEventListener("input", updateResearchControls);
-        $("submit-research").addEventListener("click", submitResearch);
-      }
-    } catch (error) {
-      $("today").textContent = "CHALLENGES TEMPORARILY UNAVAILABLE";
-      $("when-question").textContent = "Today's challenges could not be loaded.";
-      $("when-event").textContent = error.message;
-      $("submit-year").disabled = true;
-      $("year-slider").disabled = true;
-      $("submit-flags").disabled = true;
-      $("research-reflection").disabled = true;
-      $("submit-research").disabled = true;
-      $("flag-instructions").textContent = error.message;
-      $("open-subtitle").textContent = error.message;
-    }
-  }
-
-  boot();
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }
 }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
 </body>
 </html>
