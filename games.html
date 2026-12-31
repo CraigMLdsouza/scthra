@@ -1,240 +1,601 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505">
-<title>Daily Games · SCTHRA</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Daily Games · SCTHRA</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050505;--panel:#0c0c0b;--ink:#f1eee7;--muted:#a49d91;--dim:#68635b;--line:#302b22;--gold:#c9a96e;--goldSoft:#c9a96e19;--mono:"JetBrains Mono",monospace;--sans:Manrope,sans-serif;--serif:"Instrument Serif",Georgia,serif}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#c9a96e13,transparent 38rem),var(--bg);color:var(--ink);font-family:var(--sans)}a{color:inherit;text-decoration:none}button,input{font:inherit}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,5vw)}.brand{font:11px var(--mono);letter-spacing:.28em;display:flex;align-items:center;gap:10px}.brand img{width:25px;height:25px;object-fit:contain}.back{color:var(--gold);font:9px var(--mono);letter-spacing:.1em}.shell{width:min(1050px,calc(100% - 36px));margin:auto;padding:42px 0 90px}.eyebrow{font:9px var(--mono);letter-spacing:.22em;color:var(--gold)}h1{font:clamp(50px,8vw,82px)/.95 var(--serif);font-weight:400;margin:14px 0 12px}.intro{font-size:13px;color:var(--muted);line-height:1.8;max-width:580px}.date-row{display:flex;align-items:center;gap:10px;color:var(--dim);font:9px var(--mono);letter-spacing:.12em;margin:22px 0 28px}.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px #c9a96e88}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.game-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#11110f,#080808);padding:22px;min-height:210px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}.game-card:hover,.game-card[aria-selected="true"]{border-color:#9d8050;transform:translateY(-2px)}.game-card[aria-selected="true"]{background:linear-gradient(145deg,#17140f,#090909)}.game-no{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}.game-card h2{font:34px var(--serif);font-weight:400;margin:24px 0 8px}.game-card p{font-size:11px;line-height:1.7;color:var(--muted);max-width:360px}.game-arrow{position:absolute;right:20px;top:18px;color:var(--gold);font:18px var(--mono)}.playarea{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#10100e,#080808);padding:clamp(20px,4vw,36px);min-height:400px}.play-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.tag{font:8px var(--mono);letter-spacing:.16em;color:var(--gold);border:1px solid #5e4c30;border-radius:99px;padding:7px 10px}.game-date{font:9px var(--mono);color:var(--dim);letter-spacing:.1em}.prompt{font:clamp(26px,4.5vw,42px)/1.15 var(--serif);font-weight:400;max-width:700px;margin:30px 0 12px}.sub{font-size:12px;color:var(--muted);line-height:1.75;max-width:680px}.year-display{text-align:center;font:clamp(50px,10vw,76px) var(--serif);color:var(--gold);margin:28px 0 6px}.year-range{display:flex;justify-content:space-between;color:var(--dim);font:9px var(--mono);margin:8px 0 20px}input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}.action{height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#17130c;font:9px var(--mono);letter-spacing:.13em;cursor:pointer;margin-top:20px}.action:disabled{opacity:.45;cursor:not-allowed}.result{display:none;border-top:1px solid var(--line);margin-top:24px;padding-top:22px}.result.show{display:block}.answer-year{font:48px var(--serif);color:var(--gold);margin:7px 0}.explain{font-size:12px;line-height:1.8;color:var(--muted);max-width:690px}.source{display:inline-block;margin-top:12px;color:var(--gold);font:9px var(--mono);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px}.cryptic-art{display:grid;grid-template-columns:1fr 40px 1fr;gap:12px;align-items:center;max-width:470px;margin:30px auto 24px}.clue-tile{min-height:110px;border:1px solid var(--line);background:#090909;border-radius:13px;display:grid;place-items:center;text-align:center;padding:14px}.clue-tile strong{font:42px var(--serif);color:var(--gold)}.clue-tile span{font:8px var(--mono);letter-spacing:.12em;color:var(--dim);margin-top:4px}.plus{text-align:center;font:25px var(--serif);color:var(--gold)}.cryptic-prompt{text-align:center;font:clamp(24px,4.2vw,38px)/1.2 var(--serif);margin:10px auto 0;max-width:650px}.answer-wrap{display:flex;gap:8px;max-width:500px;margin:24px auto 0}.answer-wrap input{min-width:0;flex:1;background:#080808;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:12px 14px;font:12px var(--sans);outline:none}.answer-wrap input:focus{border-color:var(--gold)}.timer{font:26px var(--mono);color:var(--gold)}.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}.hint{border:1px solid var(--line);background:#0a0a09;color:var(--muted);border-radius:99px;padding:9px 12px;font:8px var(--mono);letter-spacing:.08em;cursor:pointer}.hint:disabled{opacity:.32;cursor:not-allowed}.feedback{text-align:center;min-height:24px;margin:16px 0 0;color:var(--muted);font:10px var(--mono);letter-spacing:.07em;line-height:1.7}.score{text-align:center;font:34px var(--serif);color:var(--gold);margin:9px 0}.leaderboard{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}.leaderboard-heading{display:flex;justify-content:space-between;gap:10px;color:var(--gold);font:8px var(--mono);letter-spacing:.14em;margin-bottom:8px}.leader-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:11px}.leader-rank{font:9px var(--mono);color:var(--dim)}.leader-name{color:var(--muted)}.leader-row.is-me .leader-name,.leader-row.is-me strong{color:var(--gold)}.leader-row strong{font:12px var(--mono);color:var(--ink)}.leader-empty{padding:12px 0;color:var(--dim);font-size:11px}.footnote{margin-top:24px;border-top:1px solid var(--line);padding-top:15px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;line-height:1.8}.hidden{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.game-card{min-height:175px}.game-card h2{margin-top:16px}.play-head{align-items:flex-start;flex-direction:column}.cryptic-art{grid-template-columns:1fr 28px 1fr}.clue-tile{min-height:90px}}@media(max-width:420px){.top{padding:0 15px}.shell{padding-top:30px}.answer-wrap{flex-direction:column}.answer-wrap .action{width:100%;margin-top:0}}
+:root{--bg:#050505;--panel:#0c0c0b;--panel2:#11110f;--ink:#f1eee7;--muted:#a49d91;--dim:#68635b;--line:#302b22;--gold:#c9a96e;--gold-soft:#c9a96e19;--green:#91b99b;--red:#cf8d80;--mono:"JetBrains Mono",monospace;--sans:Manrope,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#c9a96e13,transparent 38rem),var(--bg);color:var(--ink);font-family:var(--sans)}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit}
+.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,5vw)}
+.brand{font:11px var(--mono);letter-spacing:.28em;display:flex;align-items:center;gap:10px}
+.brand img{width:25px;height:25px;object-fit:contain}
+.back{color:var(--gold);font:9px var(--mono);letter-spacing:.1em}
+.shell{width:min(1120px,calc(100% - 36px));margin:auto;padding:42px 0 90px}
+.eyebrow{font:9px var(--mono);letter-spacing:.22em;color:var(--gold)}
+h1{font:clamp(50px,8vw,82px)/.95 var(--serif);font-weight:400;margin:14px 0 12px}
+.intro{font-size:13px;color:var(--muted);line-height:1.8;max-width:650px}
+.date-row{display:flex;align-items:center;gap:10px;color:var(--dim);font:9px var(--mono);letter-spacing:.12em;margin:22px 0 28px}
+.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px #c9a96e88}
+.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.game-card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#11110f,#080808);padding:19px;min-height:185px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}
+.game-card:hover,.game-card[aria-selected="true"]{border-color:#9d8050;transform:translateY(-2px)}
+.game-card[aria-selected="true"]{background:linear-gradient(145deg,#17140f,#090909)}
+.game-no{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}
+.game-card h2{font:31px var(--serif);font-weight:400;margin:23px 0 7px}
+.game-card p{font-size:11px;line-height:1.7;color:var(--muted);max-width:350px;margin:0}
+.game-arrow{position:absolute;right:18px;top:16px;color:var(--gold);font:18px var(--mono)}
+.playarea{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#10100e,#080808);padding:clamp(20px,4vw,36px);min-height:390px}
+.play-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.tag{font:8px var(--mono);letter-spacing:.16em;color:var(--gold);border:1px solid #5e4c30;border-radius:99px;padding:7px 10px}
+.game-date{font:9px var(--mono);color:var(--dim);letter-spacing:.1em}
+.prompt{font:clamp(26px,4.5vw,42px)/1.15 var(--serif);font-weight:400;max-width:760px;margin:28px 0 10px}
+.sub{font-size:12px;color:var(--muted);line-height:1.75;max-width:760px}
+.year-display{text-align:center;font:clamp(50px,10vw,76px) var(--serif);color:var(--gold);margin:28px 0 6px}
+.year-range{display:flex;justify-content:space-between;color:var(--dim);font:9px var(--mono);margin:8px 0 20px}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+.action{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#17130c;font:9px var(--mono);letter-spacing:.13em;cursor:pointer;margin-top:20px;transition:filter .15s,transform .15s}
+.action:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+.action:disabled{opacity:.42;cursor:not-allowed}
+.secondary{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#0b0b09;color:var(--muted);font:9px var(--mono);letter-spacing:.1em;cursor:pointer}
+.result{display:none;border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+.result.show{display:block}
+.answer-year{font:48px var(--serif);color:var(--gold);margin:7px 0}
+.explain{font-size:12px;line-height:1.8;color:var(--muted);max-width:760px}
+.source{display:inline-block;margin-top:12px;color:var(--gold);font:9px var(--mono);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px}
+.leaderboard{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.leaderboard-heading{display:flex;justify-content:space-between;gap:10px;color:var(--gold);font:8px var(--mono);letter-spacing:.14em;margin-bottom:8px}
+.leader-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:11px}
+.leader-rank{font:9px var(--mono);color:var(--dim)}
+.leader-name{color:var(--muted)}
+.leader-row.is-me .leader-name,.leader-row.is-me strong{color:var(--gold)}
+.leader-row strong{font:12px var(--mono);color:var(--ink)}
+.leader-empty{padding:12px 0;color:var(--dim);font-size:11px}
+.flag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:24px}
+.flag-card{border:1px solid var(--line);border-radius:13px;background:#090909;padding:16px;min-width:0}
+.flag-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--dim);font:8px var(--mono);letter-spacing:.13em}
+.flag-image-wrap{height:124px;margin:12px 0 15px;display:grid;place-items:center;background:linear-gradient(145deg,#11110f,#080808);border:1px solid #24211c;border-radius:9px;padding:12px}
+.flag-image{display:block;max-width:100%;max-height:100px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 5px 12px #0008)}
+.flag-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.flag-option{min-width:0;min-height:39px;padding:8px 9px;border:1px solid var(--line);background:#0c0c0b;border-radius:8px;color:var(--muted);font-size:10px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.flag-option:hover{border-color:#8e754e;color:var(--ink)}
+.flag-option.selected{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.flag-option:disabled{cursor:default;opacity:1}
+.flag-result{font-size:10px;line-height:1.65;color:var(--muted);margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.flag-result.correct{color:var(--green)}
+.flag-result.incorrect{color:var(--red)}
+.flag-progress{font:9px var(--mono);color:var(--muted);letter-spacing:.1em;margin-top:16px}
+.score{text-align:center;font:34px var(--serif);color:var(--gold);margin:9px 0}
+.research-intro{font-size:12px;line-height:1.8;color:var(--muted);max-width:760px;margin:10px 0 24px}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.research-card{border:1px solid var(--line);border-radius:13px;background:#090909;padding:17px;min-width:0}
+.research-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:8px var(--mono);letter-spacing:.12em;color:var(--gold)}
+.research-year{font:32px var(--serif);color:var(--ink);margin:13px 0 8px}
+.research-card p{font-size:11px;line-height:1.75;color:var(--muted);margin:0}
+.readings{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}
+.reading{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+.reading a{color:var(--gold);font:9px var(--mono);letter-spacing:.04em;line-height:1.55;text-decoration:underline;text-underline-offset:3px}
+.reading label{display:flex;align-items:center;gap:6px;color:var(--dim);font:8px var(--mono);letter-spacing:.05em;white-space:nowrap}
+.reading input{accent-color:var(--gold);margin:0}
+.research-steps{margin:25px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#090909}
+.research-steps h3{font:25px var(--serif);font-weight:400;margin:0 0 13px}
+.research-step{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:11px 0;color:var(--muted);font-size:11px;line-height:1.7}
+.research-step span{font:9px var(--mono);color:var(--gold);padding-top:2px}
+.research-note{margin-top:25px;border-top:1px solid var(--line);padding-top:20px}
+.research-note h3{font:30px var(--serif);font-weight:400;margin:0 0 8px}
+.note-hint{font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:12px}
+textarea{width:100%;min-height:145px;resize:vertical;padding:14px;border:1px solid var(--line);border-radius:10px;background:#080808;color:var(--ink);font:12px/1.8 var(--sans);outline:none}
+textarea:focus{border-color:var(--gold)}
+.note-meta{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;margin-top:8px}
+.note-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.note-feedback{font:9px var(--mono);color:var(--muted);letter-spacing:.08em;line-height:1.65}
+.research-saved{border:1px solid #536c57;border-radius:11px;padding:15px;background:#101810;margin-top:18px}
+.research-saved strong{font:9px var(--mono);letter-spacing:.12em;color:var(--green)}
+.research-saved p{font-size:11px;line-height:1.75;color:#c3d3c3;white-space:pre-wrap}
+.hidden{display:none!important}
+.footnote{margin-top:24px;border-top:1px solid var(--line);padding-top:15px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;line-height:1.8}
+@media(max-width:850px){.game-grid{grid-template-columns:1fr 1fr}.research-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.top{padding:0 15px}.shell{padding-top:30px}.game-grid{grid-template-columns:1fr}.game-card{min-height:145px}.game-card h2{margin-top:14px}.flag-grid,.research-grid{grid-template-columns:1fr}.play-head{align-items:flex-start;flex-direction:column}.flag-image-wrap{height:140px}.note-actions{align-items:flex-start;flex-direction:column;gap:5px}}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="/"><img src="/logo.png" alt=""><span>SCTHRA</span></a><a class="back" href="/">← BACK TO DISCOVER</a></header>
+<header class="top">
+  <a class="brand" href="/"><img src="/logo.png" alt=""><span>SCTHRA</span></a>
+  <a class="back" href="/">← BACK TO DISCOVER</a>
+</header>
 <main class="shell">
-<div class="eyebrow">THE DAILY SIDE QUESTS</div><h1>A curious mind<br><i>plays, too.</i></h1>
-<p class="intro">Two small rituals for curious minds: place an invention in history, then untangle a cryptic clue before the minute runs out.</p>
-<div class="date-row"><span class="dot"></span><span id="today">TODAY · UTC</span><span>·</span><span>NEW CHALLENGES EVERY DAY</span></div>
-<section class="grid" aria-label="Choose a daily game">
-<button class="game-card" id="pick-invention" aria-selected="true" type="button"><span class="game-no">01 / HISTORY</span><span class="game-arrow">↗</span><h2>When Was It?</h2><p>Guess the year an invention first changed the world. Your reveal includes the historical milestone and a source.</p></button>
-<button class="game-card" id="pick-cryptic" aria-selected="false" type="button"><span class="game-no">02 / WORDPLAY</span><span class="game-arrow">↗</span><h2>The Minute Cryptic</h2><p>Read the visual clue, use up to three hints and solve today's small mystery before the timer reaches zero.</p></button>
-</section>
-<section class="playarea" id="invention-game">
-<div class="play-head"><span class="tag">DAILY INVENTION · ONE GUESS</span><span class="game-date" id="invention-date"></span></div>
-<h2 class="prompt" id="invention-question">Loading today's invention…</h2>
-<p class="sub" id="invention-sub">Set the year you think it first appeared.</p>
-<div class="year-display" id="year-value">1900</div>
-<input id="year-slider" type="range" min="1700" max="2026" value="1900" step="1" aria-label="Choose an invention year">
-<div class="year-range"><span>1700</span><span>2026</span></div>
-<button class="action" id="submit-year" type="button">LOCK IN YEAR ↗</button>
-<div class="result" id="invention-result" aria-live="polite"><div class="tag">HISTORICAL REVEAL</div><div class="answer-year" id="actual-year"></div><p class="explain" id="invention-explain"></p><a class="source" id="invention-source" href="#" target="_blank" rel="noopener noreferrer">OPEN HISTORICAL SOURCE ↗</a><div class="score" id="invention-score"></div></div><section class="leaderboard"><div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="invention-board"><div class="leader-empty">Loading today’s scores…</div></div></section>
-</section>
-<section class="playarea hidden" id="cryptic-game">
-<div class="play-head"><span class="tag">60-SECOND MYSTERY · ONE ATTEMPT</span><span class="timer" id="timer">01:00</span></div>
-<div class="cryptic-art" id="cryptic-art" aria-label="Visual wordplay clue"><div class="clue-tile"><strong id="clue-left">C</strong><span id="clue-left-label">ROMAN NUMERAL</span></div><div class="plus">+</div><div class="clue-tile"><strong id="clue-right">▣</strong><span id="clue-right-label">A WORD MEANING SECURE</span></div></div>
-<h2 class="cryptic-prompt" id="cryptic-prompt">A century secures a keeper of time (5)</h2>
-<p class="sub" style="text-align:center;margin:10px auto 0">Type the answer. Each hint helps, but reduces your score.</p>
-<div class="answer-wrap"><input id="cryptic-answer" maxlength="30" autocomplete="off" placeholder="Your answer…" aria-label="Cryptic answer"><button class="action" id="submit-cryptic" type="button">SOLVE ↗</button></div>
-<div class="hints"><button class="hint" id="hint-1" type="button">HINT 01 · −150</button><button class="hint" id="hint-2" type="button" disabled>HINT 02 · −150</button><button class="hint" id="hint-3" type="button" disabled>HINT 03 · −150</button></div>
-<div class="feedback" id="cryptic-feedback" role="status" aria-live="polite">YOUR MINUTE STARTS WHEN YOU FIRST INTERACT.</div>
-<div class="result" id="cryptic-result"><div class="tag" id="cryptic-result-label">MYSTERY REVEAL</div><div class="answer-year" id="cryptic-solution"></div><p class="explain" id="cryptic-explanation"></p><div class="score" id="cryptic-score"></div></div><section class="leaderboard"><div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="cryptic-board"><div class="leader-empty">Loading today’s scores…</div></div></section>
-</section>
-<div class="footnote">YOUR DAILY SCORES ARE SAVED ON THIS DEVICE. THE TEMPERATURE CHALLENGE HAS ITS OWN GLOBAL LEADERBOARD. <br>HISTORY FACTS ARE LINKED TO THEIR SOURCES; “INVENTED” CAN MEAN A PATENT, A WORKING DEMONSTRATION OR A FIRST PRACTICAL VERSION, SO EACH QUESTION STATES THE MILESTONE USED.</div>
+  <div class="eyebrow">THE DAILY SIDE QUESTS</div>
+  <h1>Stay curious.<br><i>Play with ideas.</i></h1>
+  <p class="intro">Three daily ways to explore the world: recognise a flag, place a milestone in history, and connect ideas through open-book research.</p>
+  <div class="date-row"><span class="dot"></span><span id="today">LOADING DAILY CHALLENGES</span><span>·</span><span>NEW CONTENT EACH DAY</span></div>
+
+  <section class="game-grid" aria-label="Choose a daily game">
+    <button class="game-card" id="pick-when" aria-selected="true" type="button">
+      <span class="game-no">01 / HISTORY</span><span class="game-arrow">↗</span>
+      <h2>When Was It?</h2><p>Place a historical milestone in the right year. The closer your guess, the higher your score.</p>
+    </button>
+    <button class="game-card" id="pick-flag" aria-selected="false" type="button">
+      <span class="game-no">02 / GEOGRAPHY</span><span class="game-arrow">↗</span>
+      <h2>Name the Flag</h2><p>Five flags, four choices each. How well do you know the world?</p>
+    </button>
+    <button class="game-card" id="pick-open" aria-selected="false" type="button">
+      <span class="game-no">03 / RESEARCH</span><span class="game-arrow">↗</span>
+      <h2>Open Book</h2><p>Three moments from this date in history. Read, compare and connect the concepts.</p>
+    </button>
+  </section>
+
+  <section class="playarea" id="when-game">
+    <div class="play-head"><span class="tag">DAILY HISTORY · ONE GUESS</span><span class="game-date" id="when-date"></span></div>
+    <h2 class="prompt" id="when-question">Loading today's milestone…</h2>
+    <p class="sub" id="when-event">Today's historical event will appear here.</p>
+    <div class="year-display" id="year-value">1900</div>
+    <input id="year-slider" type="range" min="1000" max="2026" value="1900" step="1" aria-label="Choose the year">
+    <div class="year-range"><span id="year-min-label">1000</span><span id="year-max-label">2026</span></div>
+    <button class="action" id="submit-year" type="button" disabled>LOCK IN YEAR ↗</button>
+    <div class="result" id="when-result" aria-live="polite">
+      <div class="tag">HISTORICAL REVEAL</div>
+      <div class="answer-year" id="actual-year"></div>
+      <p class="explain" id="when-explain"></p>
+      <a class="source" id="when-source" href="#" target="_blank" rel="noopener noreferrer">OPEN SOURCE ↗</a>
+      <div class="score" id="when-score"></div>
+    </div>
+    <section class="leaderboard">
+      <div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div>
+      <div id="when-board"><div class="leader-empty">Loading today's scores…</div></div>
+    </section>
+  </section>
+
+  <section class="playarea hidden" id="flag-game">
+    <div class="play-head"><span class="tag">FIVE FLAGS · ONE SUBMISSION</span><span class="game-date" id="flag-date"></span></div>
+    <h2 class="prompt">Can you name them all?</h2>
+    <p class="sub" id="flag-instructions">Look carefully at each flag and choose the country you think it represents. Each correct answer is worth 200 points.</p>
+    <div class="flag-progress" id="flag-progress">0 / 5 ANSWERED</div>
+    <div class="flag-grid" id="flag-grid"></div>
+    <button class="action" id="submit-flags" type="button" disabled>SUBMIT FIVE ANSWERS ↗</button>
+    <div class="result" id="flag-result" aria-live="polite">
+      <div class="tag">YOUR RESULT</div>
+      <div class="answer-year" id="flag-score"></div>
+      <p class="explain" id="flag-explain"></p>
+    </div>
+    <section class="leaderboard">
+      <div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div>
+      <div id="flag-board"><div class="leader-empty">Loading today's scores…</div></div>
+    </section>
+    <p class="footnote">COUNTRY NAMES COME FROM THE REST COUNTRIES OPEN DATASET. FLAG IMAGES ARE DELIVERED BY FLAGCDN.</p>
+  </section>
+
+  <section class="playarea hidden" id="openbook-game">
+    <div class="play-head"><span class="tag">DAILY RESEARCH TRAIL · OPEN BOOK</span><span class="game-date" id="open-date"></span></div>
+    <h2 class="prompt" id="open-title">Open Book</h2>
+    <p class="research-intro" id="open-subtitle">Today's research trail is being prepared…</p>
+    <div class="eyebrow" id="open-theme">A DAY IN HISTORY</div>
+    <div class="research-grid" id="research-grid"></div>
+    <div class="research-steps">
+      <h3>Follow the thread</h3>
+      <div id="research-prompts"></div>
+    </div>
+    <div class="research-note">
+      <h3>Your research note</h3>
+      <p class="note-hint">This is an open-book exercise, not a recall test. Use the linked readings. Explain the connection you found and cite at least two readings to complete today's trail.</p>
+      <textarea id="research-reflection" minlength="120" maxlength="1800" placeholder="What connects these three moments? What did you discover by reading beyond the short summaries?"></textarea>
+      <div class="note-meta"><span id="note-count">0 / 1,800 CHARACTERS</span><span id="source-count">0 SOURCES SELECTED</span></div>
+      <div class="note-actions">
+        <button class="action" id="submit-research" type="button" disabled>SAVE RESEARCH NOTE ↗</button>
+        <span class="note-feedback" id="research-feedback">CITE AT LEAST TWO READINGS AND WRITE 120 CHARACTERS.</span>
+      </div>
+      <div class="research-saved hidden" id="research-saved">
+        <strong>RESEARCH TRAIL COMPLETED</strong>
+        <p id="saved-reflection"></p>
+      </div>
+      <p class="note-hint" id="research-completions"></p>
+    </div>
+  </section>
+
+  <div class="footnote">CHALLENGES ARE GENERATED FROM FREE PUBLIC DATA SOURCES AND CACHED IN SCTHRA'S DATABASE. EACH DAILY HISTORY FEED IS FETCHED ONCE AND REUSED BY EVERY PLAYER; THE COUNTRY CATALOGUE IS REFRESHED OCCASIONALLY, NOT ON EVERY VISIT. HISTORICAL SOURCES ARE LINKED SO YOU CAN READ BEYOND THE QUESTION.</div>
 </main>
+
 <script type="module">
-import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
-const session=(await supabase.auth.getSession()).data.session;
-if(!session){location.replace("/signin.html?next="+encodeURIComponent("/games.html"));}
-else{
-const $=id=>document.getElementById(id);
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const api=async(payload)=>{
- const response=await fetch("/api/daily-games",{
-  method:payload?"POST":"GET",
-  headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-  ...(payload?{body:JSON.stringify(payload)}:{})
- });
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||"Could not load today's mini-games.");
- return data;
-};
-const state={date:null,data:null,startedAt:null,timer:null,startPromise:null,submitting:false,hintPending:false,hintsUsed:0,finished:false};
-function choose(which){
- const invention=which==="invention";
- $("pick-invention").setAttribute("aria-selected",String(invention));
- $("pick-cryptic").setAttribute("aria-selected",String(!invention));
- $("invention-game").classList.toggle("hidden",!invention);
- $("cryptic-game").classList.toggle("hidden",invention);
-}
-$("pick-invention").onclick=()=>choose("invention");
-$("pick-cryptic").onclick=()=>choose("cryptic");
-function renderLeaderboard(id,rows){
- const host=$(id);host.innerHTML="";
- if(!rows?.length){const empty=document.createElement("div");empty.className="leader-empty";empty.textContent="No scores yet today. Set the first mark.";host.appendChild(empty);return;}
- rows.forEach((row,index)=>{
-  const item=document.createElement("div");item.className="leader-row"+(row.isMe?" is-me":"");
-  const rank=document.createElement("span");rank.className="leader-rank";rank.textContent=String(index+1).padStart(2,"0");
-  const name=document.createElement("span");name.className="leader-name";name.textContent=row.displayName+(row.isMe?" · YOU":"");
-  const score=document.createElement("strong");score.textContent=Number(row.score).toLocaleString();
-  item.append(rank,name,score);host.appendChild(item);
- });
-}
-function renderBoards(boards){
- renderLeaderboard("invention-board",boards?.invention||[]);
- renderLeaderboard("cryptic-board",boards?.cryptic||[]);
-}
-function showInvention(reveal){
- if(!reveal)return;
- $("year-value").textContent=String(reveal.guess);
- $("actual-year").textContent=String(reveal.answerYear);
- $("invention-explain").textContent=reveal.explanation;
- $("invention-source").href=reveal.sourceUrl;
- $("invention-source").textContent="SOURCE · "+(reveal.sourceLabel||"HISTORICAL REFERENCE")+" ↗";
- $("invention-score").textContent=Number(reveal.score).toLocaleString()+" POINTS · "+Math.abs(Number(reveal.guess)-Number(reveal.answerYear))+" YEARS OFF";
- $("invention-result").classList.add("show");
- $("year-slider").disabled=true;
- $("submit-year").disabled=true;
- $("submit-year").textContent="TODAY'S GUESS LOCKED";
-}
-function showCryptic(reveal,message){
- if(!reveal)return;
- state.finished=true;
- if(state.timer)clearInterval(state.timer);
- $("cryptic-answer").disabled=true;$("submit-cryptic").disabled=true;
- for(let i=1;i<=3;i++)$("hint-"+i).disabled=true;
- $("cryptic-result-label").textContent=reveal.correct?"MYSTERY SOLVED":"MYSTERY REVEALED";
- $("cryptic-solution").textContent=reveal.answer;
- $("cryptic-explanation").textContent=reveal.explanation;
- $("cryptic-score").textContent=Number(reveal.score).toLocaleString()+" POINTS";
- $("cryptic-result").classList.add("show");
- $("cryptic-feedback").textContent=message|| (reveal.correct?"CORRECT":"TODAY'S ATTEMPT COMPLETED");
-}
-function setTimer(){
- if(!state.startedAt)return;
- const elapsed=Math.floor((Date.now()-state.startedAt)/1000);
- const remaining=Math.max(0,60-elapsed);
- $("timer").textContent="00:"+String(remaining).padStart(2,"0");
- if(remaining<=0){
-  if(state.timer)clearInterval(state.timer);
-  state.timer=null;
-  submitCryptic(true);
- }
-}
-function runTimer(){
- if(state.timer||!state.startedAt||state.finished)return;
- setTimer();
- if(!state.finished)state.timer=setInterval(setTimer,250);
-}
-async function ensureStarted(){
- if(state.finished)return false;
- if(state.startedAt){runTimer();return true;}
- if(state.startPromise)return state.startPromise;
- state.startPromise=(async()=>{
-  try{
-   const result=await api({action:"start",gameId:"cryptic"});
-   if(result.alreadyPlayed&&result.reveal){showCryptic(result.reveal,"TODAY'S MYSTERY ALREADY COMPLETED");return false;}
-   state.startedAt=Date.parse(result.startedAt);
-   if(!Number.isFinite(state.startedAt))throw new Error("Could not start the timer. Please retry.");
-   state.data.cryptic.startedAt=result.startedAt;
-   state.hintsUsed=Number(result.hintsUsed||0);
-   runTimer();
-   $("cryptic-feedback").textContent="THE CLOCK IS RUNNING. YOU HAVE SIXTY SECONDS.";
-   return true;
-  }catch(error){$("cryptic-feedback").textContent=error.message;return false;}
-  finally{state.startPromise=null;}
- })();
- return state.startPromise;
-}
-async function submitInvention(){
- const button=$("submit-year");button.disabled=true;button.textContent="CHECKING YOUR GUESS…";
- try{
-  const result=await api({action:"submit",gameId:"invention",guess:Number($("year-slider").value)});
-  if(!result.reveal)throw new Error("The result was not returned.");
-  showInvention(result.reveal);renderBoards(result.leaderboards);
- }catch(error){button.disabled=false;button.textContent="LOCK IN YEAR ↗";$("invention-sub").textContent=error.message;}
-}
-async function submitCryptic(expired=false){
- if(state.submitting||state.finished)return;
- if(!expired&&!$("cryptic-answer").value.trim()){
-  $("cryptic-feedback").textContent="TYPE AN ANSWER BEFORE SUBMITTING.";
-  return;
- }
- state.submitting=true;$("submit-cryptic").disabled=true;
- $("cryptic-feedback").textContent=expired?"TIME UP · REVEALING TODAY'S ANSWER…":"CHECKING YOUR ANSWER…";
- try{
-  if(!state.startedAt){const ok=await ensureStarted();if(!ok)return;}
-  const result=await api({action:"submit",gameId:"cryptic",guess:expired?"":$("cryptic-answer").value});
-  if(!result.reveal)throw new Error("The result was not returned.");
-  showCryptic(result.reveal,expired?"TIME EXPIRED":(result.reveal.correct?"CORRECT":"NOT QUITE"));
-  renderBoards(result.leaderboards);
- }catch(error){$("cryptic-feedback").textContent=error.message;$("submit-cryptic").disabled=false;}
- finally{state.submitting=false;}
-}
-async function revealHint(number){
- if(state.finished||state.hintPending||number!==state.hintsUsed+1)return;
- state.hintPending=true;$("hint-"+number).disabled=true;
- try{
-  const ok=await ensureStarted();
-  if(!ok||state.finished){if(!state.finished)$("hint-"+number).disabled=false;return;}
-  const result=await api({action:"hint",gameId:"cryptic"});
-  state.hintsUsed=Number(result.hintsUsed||number);
-  $("cryptic-feedback").textContent=result.hint;
-  if(state.hintsUsed<3)$("hint-"+(state.hintsUsed+1)).disabled=false;
- }catch(error){$("cryptic-feedback").textContent=error.message;$("hint-"+number).disabled=false;}
- finally{state.hintPending=false;}
-}
-async function boot(){
- $("today").textContent="LOADING TODAY'S CHALLENGES · UTC";
- $("invention-question").textContent="Preparing today's invention…";
- try{
-  const data=await api();
-  state.data=data;state.date=data.date;
-  $("today").textContent=data.date+" · UTC";
-  $("invention-date").textContent=data.date+" · UTC";
-  $("invention-question").textContent=data.invention.question;
-  $("invention-sub").textContent=data.invention.subtitle;
-  $("year-slider").min=data.invention.minimumYear;
-  $("year-slider").max=data.invention.maximumYear;
-  $("year-slider").value=1900;
-  $("year-value").textContent="1900";
-  $("year-slider").addEventListener("input",()=>$("year-value").textContent=$("year-slider").value);
-  $("submit-year").onclick=submitInvention;
-  const puzzle=data.cryptic;
-  $("clue-left").textContent=puzzle.left;$("clue-left-label").textContent=puzzle.leftLabel;
-  $("clue-right").textContent=puzzle.right;$("clue-right-label").textContent=puzzle.rightLabel;
-  $("cryptic-prompt").textContent=puzzle.prompt;
-  state.hintsUsed=Number(puzzle.hintsUsed||0);
-  for(let i=1;i<=3;i++){
-   $("hint-"+i).onclick=()=>revealHint(i);
-   if(i<=state.hintsUsed){
-    $("hint-"+i).disabled=true;
-    const hint=document.createElement("div");hint.className="feedback";hint.textContent=puzzle.revealedHints[i-1]||"HINT REVEALED";$("cryptic-game").querySelector(".hints").insertAdjacentElement("afterend",hint);
-   }else $("hint-"+i).disabled=i!==state.hintsUsed+1;
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase = createClient(
+  "https://timbenazljcooxmqckwa.supabase.co",
+  "sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe"
+);
+const session = (await supabase.auth.getSession()).data.session;
+if (!session) {
+  location.replace("/signin.html?next=" + encodeURIComponent("/games.html"));
+} else {
+  const $ = id => document.getElementById(id);
+  const state = { data: null, selectedFlags: [], flagLocked: false, researchSources: new Set(), researchLocked: false };
+
+  async function api(payload) {
+    const response = await fetch("/api/daily-games", {
+      method: payload ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + session.access_token
+      },
+      ...(payload ? { body: JSON.stringify(payload) } : {})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Could not load today's challenges.");
+    return data;
   }
-  $("cryptic-answer").addEventListener("focus",()=>ensureStarted());
-  $("cryptic-answer").addEventListener("input",()=>ensureStarted());
-  $("cryptic-answer").addEventListener("keydown",event=>{if(event.key==="Enter")submitCryptic(false)});
-  $("submit-cryptic").onclick=()=>submitCryptic(false);
-  renderBoards(data.leaderboards);
-  if(data.invention.attempt)showInvention(data.invention.attempt);
-  if(data.cryptic.attempt){
-   showCryptic(data.cryptic.attempt,data.cryptic.attempt.correct?"TODAY'S MYSTERY SOLVED":"TODAY'S MYSTERY COMPLETED");
-  }else if(data.cryptic.startedAt){
-   state.startedAt=Date.parse(data.cryptic.startedAt);
-   if(Date.now()-state.startedAt>=60000){$("timer").textContent="00:00";submitCryptic(true);}
-   else{ $("cryptic-feedback").textContent="YOUR TIMER IS STILL RUNNING FROM YOUR EARLIER VISIT.";runTimer(); }
+
+  function setGame(id) {
+    const ids = ["when", "flag", "open"];
+    ids.forEach(name => {
+      const active = name === id;
+      $("pick-" + name).setAttribute("aria-selected", String(active));
+      $(name + "-game").classList.toggle("hidden", !active);
+    });
   }
- }catch(error){
-  $("today").textContent="CHALLENGE UNAVAILABLE";
-  $("invention-question").textContent="Today's games could not be loaded.";
-  $("invention-sub").textContent=error.message;
-  $("submit-year").disabled=true;$("submit-cryptic").disabled=true;
- }
-}
-boot();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+  $("pick-when").addEventListener("click", () => setGame("when"));
+  $("pick-flag").addEventListener("click", () => setGame("flag"));
+  $("pick-open").addEventListener("click", () => setGame("open"));
+
+  function renderLeaderboard(id, rows) {
+    const host = $(id);
+    host.innerHTML = "";
+    if (!rows || !rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "leader-empty";
+      empty.textContent = "No scores yet today. Set the first mark.";
+      host.appendChild(empty);
+      return;
+    }
+    rows.forEach((row, index) => {
+      const item = document.createElement("div");
+      item.className = "leader-row" + (row.isMe ? " is-me" : "");
+      const rank = document.createElement("span");
+      rank.className = "leader-rank";
+      rank.textContent = String(index + 1).padStart(2, "0");
+      const name = document.createElement("span");
+      name.className = "leader-name";
+      name.textContent = row.displayName + (row.isMe ? " · YOU" : "");
+      const score = document.createElement("strong");
+      score.textContent = Number(row.score).toLocaleString();
+      item.append(rank, name, score);
+      host.appendChild(item);
+    });
+  }
+
+  function showWhenResult(result) {
+    $("year-value").textContent = String(result.guess);
+    $("actual-year").textContent = String(result.answerYear);
+    $("when-explain").textContent = result.explanation;
+    $("when-source").href = result.sourceUrl;
+    $("when-source").textContent = "SOURCE · " + (result.sourceLabel || "HISTORICAL REFERENCE") + " ↗";
+    $("when-score").textContent = Number(result.score).toLocaleString() +
+      " POINTS · " + Math.abs(Number(result.guess) - Number(result.answerYear)) + " YEARS OFF";
+    $("when-result").classList.add("show");
+    $("year-slider").disabled = true;
+    $("submit-year").disabled = true;
+    $("submit-year").textContent = "TODAY'S GUESS LOCKED";
+  }
+
+  async function submitWhen() {
+    const button = $("submit-year");
+    button.disabled = true;
+    button.textContent = "CHECKING YOUR GUESS…";
+    try {
+      const result = await api({ action: "submit", gameId: "invention", guess: Number($("year-slider").value) });
+      if (!result.reveal) throw new Error("The result was not returned.");
+      showWhenResult(result.reveal);
+      renderLeaderboard("when-board", result.leaderboards?.invention || []);
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "LOCK IN YEAR ↗";
+      $("when-event").textContent = error.message;
+    }
+  }
+
+  function updateFlagProgress() {
+    const count = state.selectedFlags.filter(Boolean).length;
+    $("flag-progress").textContent = count + " / 5 ANSWERED";
+    $("submit-flags").disabled = state.flagLocked || count !== 5;
+  }
+
+  function renderFlagItems(items, reveal) {
+    const host = $("flag-grid");
+    host.innerHTML = "";
+    state.selectedFlags = new Array(items.length).fill("");
+    state.flagLocked = Boolean(reveal);
+
+    items.forEach((item, index) => {
+      const result = reveal?.results?.[index] || null;
+      const card = document.createElement("article");
+      card.className = "flag-card";
+
+      const cardHead = document.createElement("div");
+      cardHead.className = "flag-card-head";
+      const number = document.createElement("span");
+      number.textContent = "FLAG " + String(index + 1).padStart(2, "0");
+      const points = document.createElement("span");
+      points.textContent = "200 PTS";
+      cardHead.append(number, points);
+
+      const imageWrap = document.createElement("div");
+      imageWrap.className = "flag-image-wrap";
+      const image = document.createElement("img");
+      image.className = "flag-image";
+      image.src = item.flagUrl;
+      image.alt = "Flag " + String(index + 1);
+      image.loading = "lazy";
+      image.decoding = "async";
+      imageWrap.appendChild(image);
+
+      const options = document.createElement("div");
+      options.className = "flag-options";
+      item.options.forEach(option => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "flag-option";
+        button.textContent = option.name;
+        button.setAttribute("aria-pressed", "false");
+        button.disabled = Boolean(result);
+        button.addEventListener("click", () => {
+          if (state.flagLocked) return;
+          state.selectedFlags[index] = option.code;
+          Array.from(options.querySelectorAll("button")).forEach((candidate, optionIndex) => {
+            const selected = item.options[optionIndex].code === option.code;
+            candidate.classList.toggle("selected", selected);
+            candidate.setAttribute("aria-pressed", String(selected));
+          });
+          updateFlagProgress();
+        });
+        options.appendChild(button);
+      });
+
+      card.append(cardHead, imageWrap, options);
+      if (result) {
+        const feedback = document.createElement("div");
+        feedback.className = "flag-result " + (result.correct ? "correct" : "incorrect");
+        feedback.textContent = (result.correct ? "CORRECT · " : "THE FLAG WAS · ") +
+          result.answerName + (result.correct ? "" : " · YOU CHOSE " + result.selectedName);
+        card.appendChild(feedback);
+      }
+      host.appendChild(card);
+    });
+
+    if (reveal) {
+      $("flag-progress").textContent = reveal.correctCount + " / " + reveal.total + " CORRECT";
+      $("submit-flags").disabled = true;
+      $("submit-flags").textContent = "TODAY'S FLAGS COMPLETED";
+      $("flag-score").textContent = Number(reveal.score).toLocaleString() + " / 1,000 POINTS";
+      $("flag-explain").textContent = "You identified " + reveal.correctCount +
+        " of " + reveal.total + " flags. New flags arrive with tomorrow's challenge.";
+      $("flag-result").classList.add("show");
+    } else {
+      $("submit-flags").textContent = "SUBMIT FIVE ANSWERS ↗";
+      updateFlagProgress();
+    }
+  }
+
+  async function submitFlags() {
+    if (state.flagLocked || state.selectedFlags.some(value => !value)) return;
+    const button = $("submit-flags");
+    button.disabled = true;
+    button.textContent = "CHECKING FLAGS…";
+    try {
+      const result = await api({ action: "submit", gameId: "flag", answers: state.selectedFlags });
+      if (!result.reveal) throw new Error("The result was not returned.");
+      state.flagLocked = true;
+      renderFlagItems(state.data.flag.items, result.reveal);
+      renderLeaderboard("flag-board", result.leaderboards?.flag || []);
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "SUBMIT FIVE ANSWERS ↗";
+      $("flag-instructions").textContent = error.message;
+    }
+  }
+
+  function uniqueReadings(events) {
+    const seen = new Set();
+    const readings = [];
+    events.forEach(event => event.pages.forEach(page => {
+      if (!seen.has(page.url)) {
+        seen.add(page.url);
+        readings.push(page);
+      }
+    }));
+    return readings;
+  }
+
+  function updateResearchControls() {
+    const length = $("research-reflection").value.trim().length;
+    const sources = state.researchSources.size;
+    $("note-count").textContent = length.toLocaleString() + " / 1,800 CHARACTERS";
+    $("source-count").textContent = sources + " SOURCES SELECTED";
+    $("submit-research").disabled = state.researchLocked || length < 120 || sources < 2;
+    if (!state.researchLocked) {
+      $("research-feedback").textContent = length < 120
+        ? "WRITE AT LEAST 120 CHARACTERS."
+        : sources < 2
+          ? "CITE AT LEAST TWO READINGS."
+          : "READY TO SAVE YOUR RESEARCH NOTE.";
+    }
+  }
+
+  function showResearchResult(result) {
+    state.researchLocked = true;
+    $("research-reflection").value = result.reflection;
+    $("research-reflection").disabled = true;
+    document.querySelectorAll("input[data-reading]").forEach(input => {
+      input.disabled = true;
+      input.checked = result.sources.includes(input.dataset.reading);
+    });
+    $("submit-research").disabled = true;
+    $("submit-research").textContent = "RESEARCH NOTE SAVED";
+    $("research-feedback").textContent = "TODAY'S OPEN BOOK TRAIL IS COMPLETE.";
+    $("saved-reflection").textContent = result.reflection;
+    $("research-saved").classList.remove("hidden");
+    updateResearchControls();
+  }
+
+  function renderOpenBook(book) {
+    $("open-title").textContent = book.title || "Open Book";
+    $("open-subtitle").textContent = book.subtitle;
+    $("open-theme").textContent = book.theme;
+    $("open-date").textContent = state.data.date + " · UTC";
+    const host = $("research-grid");
+    host.innerHTML = "";
+
+    book.events.forEach((event, index) => {
+      const card = document.createElement("article");
+      card.className = "research-card";
+      const top = document.createElement("div");
+      top.className = "research-card-top";
+      const label = document.createElement("span");
+      label.textContent = "CONCEPT " + String(index + 1).padStart(2, "0");
+      const year = document.createElement("span");
+      year.textContent = "YEAR " + event.year;
+      top.append(label, year);
+      const eventYear = document.createElement("div");
+      eventYear.className = "research-year";
+      eventYear.textContent = String(event.year);
+      const text = document.createElement("p");
+      text.textContent = event.text;
+      const readings = document.createElement("div");
+      readings.className = "readings";
+      event.pages.forEach(page => {
+        const row = document.createElement("div");
+        row.className = "reading";
+        const link = document.createElement("a");
+        link.href = page.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "READ · " + page.title;
+        const labelWrap = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.dataset.reading = page.url;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) state.researchSources.add(page.url);
+          else state.researchSources.delete(page.url);
+          updateResearchControls();
+        });
+        labelWrap.append(checkbox, document.createTextNode("CITE"));
+        row.append(link, labelWrap);
+        readings.appendChild(row);
+      });
+      card.append(top, eventYear, text, readings);
+      host.appendChild(card);
+    });
+
+    const prompts = $("research-prompts");
+    prompts.innerHTML = "";
+    book.prompts.forEach((prompt, index) => {
+      const row = document.createElement("div");
+      row.className = "research-step";
+      const number = document.createElement("span");
+      number.textContent = "0" + (index + 1);
+      const description = document.createElement("div");
+      description.textContent = prompt;
+      row.append(number, description);
+      prompts.appendChild(row);
+    });
+
+    $("research-completions").textContent =
+      Number(book.completionCount || 0).toLocaleString() + " research trails completed today.";
+    state.researchSources.clear();
+    $("research-reflection").disabled = false;
+    $("research-reflection").value = "";
+    $("research-saved").classList.add("hidden");
+    $("research-feedback").textContent = "CITE AT LEAST TWO READINGS AND WRITE 120 CHARACTERS.";
+    document.querySelectorAll("input[data-reading]").forEach(input => {
+      input.checked = false;
+      input.disabled = false;
+    });
+
+    if (book.attempt) showResearchResult(book.attempt);
+    else {
+      state.researchLocked = false;
+      updateResearchControls();
+    }
+  }
+
+  async function submitResearch() {
+    if (state.researchLocked) return;
+    const button = $("submit-research");
+    button.disabled = true;
+    button.textContent = "SAVING YOUR NOTE…";
+    try {
+      const result = await api({
+        action: "submit",
+        gameId: "open_book",
+        reflection: $("research-reflection").value,
+        sources: [...state.researchSources]
+      });
+      if (!result.reveal) throw new Error("The research note was not returned.");
+      showResearchResult(result.reveal);
+      $("research-completions").textContent =
+        Number(result.completionCount || 0).toLocaleString() + " research trails completed today.";
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "SAVE RESEARCH NOTE ↗";
+      $("research-feedback").textContent = error.message;
+    }
+  }
+
+  async function boot() {
+    $("today").textContent = "LOADING TODAY'S CHALLENGES · UTC";
+    try {
+      const data = await api();
+      state.data = data;
+      $("today").textContent = data.date + " · UTC";
+
+      const when = data.whenWasIt;
+      $("when-date").textContent = data.date + " · UTC";
+      $("when-question").textContent = when.question;
+      $("when-event").textContent = when.event;
+      $("year-slider").min = when.minimumYear;
+      $("year-slider").max = when.maximumYear;
+      $("year-min-label").textContent = String(when.minimumYear);
+      $("year-max-label").textContent = String(when.maximumYear);
+      const startingYear = Math.min(when.maximumYear, Math.max(when.minimumYear, 1900));
+      $("year-slider").value = String(startingYear);
+      $("year-value").textContent = String(startingYear);
+      $("year-slider").addEventListener("input", () => {
+        $("year-value").textContent = $("year-slider").value;
+      });
+      $("submit-year").disabled = false;
+      $("submit-year").addEventListener("click", submitWhen);
+      renderLeaderboard("when-board", data.leaderboards.invention || []);
+      if (when.attempt) showWhenResult(when.attempt);
+
+      $("flag-date").textContent = data.date + " · UTC";
+      $("flag-instructions").textContent = data.flag.instructions;
+      renderFlagItems(data.flag.items, data.flag.attempt);
+      renderLeaderboard("flag-board", data.leaderboards.flag || []);
+      $("submit-flags").addEventListener("click", submitFlags);
+
+      renderOpenBook(data.openBook);
+      $("research-reflection").addEventListener("input", updateResearchControls);
+      $("submit-research").addEventListener("click", submitResearch);
+    } catch (error) {
+      $("today").textContent = "CHALLENGE UNAVAILABLE";
+      $("when-question").textContent = "Today's challenges could not be loaded.";
+      $("when-event").textContent = error.message;
+      $("submit-year").disabled = true;
+      $("submit-flags").disabled = true;
+      $("submit-research").disabled = true;
+    }
+  }
+
+  boot();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
 }
 </script>
-</body></html>
+</body>
+</html>
