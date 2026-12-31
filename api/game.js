@@ -224,7 +224,7 @@ export default async function handler(req,res) {
     return res.status(405).json({error:"Method not allowed"});
   }
   try {
-    const user = await requireUser(req);
+    const user = await requireUser(req, res);
     if (!user) return authRequired(res);
     const db = sql(), dateKey = utcDateKey(), challenge = await ensureChallenge(db,dateKey);
     if (req.method === "GET") {
