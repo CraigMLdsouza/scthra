@@ -44,7 +44,7 @@ export default async function handler(req, res) {
       const [saved, prefs, scores] = await Promise.all([
         db`SELECT item_id, title, source_url, domain, accent, saved_at FROM saved_items WHERE player_id = ${playerId} ORDER BY saved_at DESC LIMIT 200`,
         db`SELECT preferences FROM user_preferences WHERE player_id = ${playerId} LIMIT 1`,
-        db`SELECT challenge_date, points, guess_c, actual_c FROM daily_scores WHERE player_id = ${playerId} ORDER BY challenge_date DESC LIMIT 365`
+        db`SELECT challenge_date, points, guess_c, actual_c FROM daily_scores WHERE player_id = ${playerId} ORDER BY challenge_date DESC`
       ]);
       return res.status(200).json({ profile: profiles[0], saved, preferences: prefs[0]?.preferences || null, scores });
     }
