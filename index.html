@@ -3192,7 +3192,7 @@
              <option value="plagiarism">Possible plagiarism</option>
              <option value="abuse">Abusive or harmful content</option>
              <option value="other">Other concern</option>
-           </select></div>`
+           </select></div><div class="community-report-wrap"><button class="community-report-select" type="button" data-like-card="${esc(reel.communityCard.id)}">♡ LIKE THIS CARD</button><a class="community-report-select" href="/card.html?id=${encodeURIComponent(reel.communityCard.id)}" style="text-decoration:none;margin-left:8px">DISCUSS ↗</a></div>`
         : '';
 
       stage.innerHTML = `
@@ -3212,6 +3212,14 @@
       fitStageToViewport(stage, hasVisualCard);
       stage.querySelector('.photo-frame img')?.addEventListener('load', () => fitStageToViewport(stage, hasVisualCard), { once: true });
       stage.querySelectorAll('.community-sources a').forEach(link => link.addEventListener('click', e => e.stopPropagation()));
+      stage.querySelectorAll('[data-like-card]').forEach(button => button.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (!CloudSync.session) { showToast('SIGN IN TO LIKE THIS CARD'); return; }
+        button.disabled = true;
+        try { const data = await CloudSync.request('/api/social', {method:'POST',body:JSON.stringify({action:'like',cardId:button.dataset.likeCard})}); button.textContent = '♥ LIKED · ' + data.likes; }
+        catch (error) { button.disabled = false; showToast(error.message || 'COULD NOT LIKE CARD'); }
+      }));
+      stage.querySelectorAll('.community-byline a, .community-report-wrap a').forEach(link => link.addEventListener('click', e => e.stopPropagation()));
       stage.querySelectorAll('.community-byline a').forEach(link => link.addEventListener('click', e => e.stopPropagation()));
       const reportSelect = stage.querySelector('.community-report-select');
       reportSelect?.addEventListener('click', e => e.stopPropagation());
