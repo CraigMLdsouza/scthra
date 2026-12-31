@@ -26,7 +26,7 @@ a{color:inherit;text-decoration:none}.topbar{height:72px;padding:0 clamp(20px,5v
 <body>
 <header class="topbar">
   <a class="brand" href="/">SCTHRA</a>
-  <nav class="nav"><a href="/">DISCOVER</a><a href="/community-guidelines.html">STANDARDS</a><a href="/apply-moderator.html">MODERATE</a><a href="#submissions">MY SUBMISSIONS</a><button id="auth-button" class="btn">CONTINUE WITH GOOGLE ↗</button></nav>
+  <nav class="nav"><a href="/">DISCOVER</a><a href="/community-guidelines.html">STANDARDS</a><a href="/apply-moderator.html">MODERATE</a><a href="#submissions">MY SUBMISSIONS</a><button id="auth-button" class="btn">ACCOUNT ↗</button></nav>
 </header>
 <main class="shell">
   <section class="hero">
@@ -53,7 +53,7 @@ a{color:inherit;text-decoration:none}.topbar{height:72px;padding:0 clamp(20px,5v
           <label class="check"><input type="checkbox" id="confirm-rules" required><span>I have read and agree to the SCTHRA Community Standards. I am not submitting advertising, spam, misinformation or harmful material.</span></label>
 <label class="check"><input type="checkbox" id="confirm-policies" required><span>I confirm I am at least 18 and agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
         </div>
-        <div class="submit-row"><div class="status" id="form-status" role="status">SIGN IN WITH GOOGLE TO CONTRIBUTE</div><button class="btn primary" id="submit-button" type="submit" disabled>SUBMIT FOR EDITORIAL REVIEW ↗</button></div>
+        <div class="submit-row"><div class="status" id="form-status" role="status">CHECKING YOUR SESSION…</div><button class="btn primary" id="submit-button" type="submit" disabled>SUBMIT FOR EDITORIAL REVIEW ↗</button></div>
       </form>
     </section>
     <aside class="side">
@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none}.topbar{height:72px;padding:0 clamp(20px,5v
     </aside>
   </div>
   <footer style="border-top:1px solid var(--line);margin-top:44px;padding-top:22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--dim);font:8px var(--mono);letter-spacing:.08em"><span>© 2026 SCTHRA · OWNED & OPERATED BY VAIIBU</span><span><a href="/terms.html">TERMS</a> · <a href="/privacy.html">PRIVACY</a> · <a href="/cookies.html">COOKIES</a> · <a href="/contact.html">CONTACT</a></span></footer>
-<section class="submissions" id="submissions"><div class="submissions-head"><div><div class="eyebrow">YOUR CONTRIBUTION HISTORY</div><h2>My submissions</h2></div><div class="status" id="submission-status">SIGN IN TO VIEW YOUR CARDS</div></div><div class="submission-list" id="submission-list"><div class="empty">Your reviewed and pending cards will appear here.</div></div></section>
+<section class="submissions" id="submissions"><div class="submissions-head"><div><div class="eyebrow">YOUR CONTRIBUTION HISTORY</div><h2>My submissions</h2></div><div class="status" id="submission-status">LOADING YOUR SUBMISSIONS…</div></div><div class="submission-list" id="submission-list"><div class="empty">Your reviewed and pending cards will appear here.</div></div></section>
 </main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -134,7 +134,7 @@ supabase.auth.onAuthStateChange((_event,next)=>{
  if(_event==="SIGNED_IN")setTimeout(loadSubmissions,0);
 });
 $("card-form").addEventListener("submit",async e=>{
- e.preventDefault();if(!session){setStatus("SIGN IN WITH GOOGLE FIRST",true);return;}
+ e.preventDefault();if(!session){location.replace("/signin.html?next="+encodeURIComponent("/contribute.html"));return;}
  const sources=Array.from($("source-list").querySelectorAll(".source-row")).map(row=>({label:row.children[0].value,url:row.children[1].value})).filter(s=>s.url.trim());
  const payload={title:$("title").value,category:$("category").value,summary:$("summary").value,body:$("body").value,keyTakeaway:$("takeaway").value,sources,imageUrl:$("image-url").value.trim(),acceptedRules:$("confirm-sources").checked&&$("confirm-original").checked&&$("confirm-rules").checked,acceptedPolicies:$("confirm-policies").checked,action:editingId?"revise":"submit",cardId:editingId};
  $("submit-button").disabled=true;setStatus("SENDING TO THE EDITORIAL REVIEW QUEUE…");
