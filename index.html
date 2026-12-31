@@ -1094,7 +1094,7 @@
       <a class="community-nav-link account-link" id="account-link" href="/signin.html?next=%2Fprofile.html">SIGN IN TO SCTHRA ↗</a>
       <button class="community-nav-link" id="cloud-signout" type="button" hidden>SIGN OUT ↗</button>
     </div>
-    <a class="games-feature" href="/games.html"><span class="games-feature-icon">✳</span><span><strong>DAILY MINI GAMES</strong><small>Three daily ways to stay curious</small></span><span class="games-feature-arrow">↗</span></a>
+    <a class="games-feature" href="/games.html"><span class="games-feature-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="6.2" height="6.2" rx="1.6"></rect><rect x="11.3" y="2.5" width="6.2" height="6.2" rx="1.6"></rect><rect x="2.5" y="11.3" width="6.2" height="6.2" rx="1.6"></rect><path d="M14.4 11.6v6M11.4 14.6h6" stroke-linecap="round"></path></svg></span><span><strong>DAILY MINI GAMES</strong><small>Two daily challenges to play</small></span><span class="games-feature-arrow">↗</span></a>
     <details class="drawer-group">
       <summary>PERSONALISE YOUR STREAM <span class="drawer-group-meta">FOCUS & SOURCES</span></summary>
       <div class="drawer-group-content">
@@ -3185,7 +3185,7 @@
       requestAnimationFrame(() => introOverlay.classList.add('open'));
       State.userPaused = true;
       document.body.classList.add('reading-paused');
-      document.getElementById('intro-done')?.focus({ preventScroll: true });
+      try { document.getElementById('intro-done')?.focus(); } catch {}
     }
     function closeIntro() {
       introOverlay.classList.remove('open');
