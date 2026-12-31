@@ -33,18 +33,19 @@ export default async function handler(req, res) {
         return res.status(200).json({ cards: rows });
       }
       const limit = Math.max(1, Math.min(24, Number.parseInt(req.query?.limit || "12", 10) || 12));
+      const offset = Math.max(0, Math.min(1000, Number.parseInt(req.query?.offset || "0", 10) || 0));
       const category = String(req.query?.category || "").toUpperCase();
       const rows = category
         ? await db`SELECT c.id, c.title, c.category, c.summary, c.body, c.key_takeaway, c.sources,
             c.published_at, p.display_name AS author_name
             FROM community_cards c JOIN profiles p ON p.player_id = c.author_id
             WHERE c.status = 'approved' AND c.category = ${category}
-            ORDER BY c.published_at DESC LIMIT ${limit}`
+            ORDER BY c.published_at DESC, c.id ASC LIMIT ${limit} OFFSET ${offset}`
         : await db`SELECT c.id, c.title, c.category, c.summary, c.body, c.key_takeaway, c.sources,
             c.published_at, p.display_name AS author_name
             FROM community_cards c JOIN profiles p ON p.player_id = c.author_id
             WHERE c.status = 'approved'
-            ORDER BY c.published_at DESC LIMIT ${limit}`;
+            ORDER BY c.published_at DESC, c.id ASC LIMIT ${limit} OFFSET ${offset}`;
       return res.status(200).json({ cards: rows });
     }
 
