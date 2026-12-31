@@ -3180,7 +3180,7 @@
         ? `<div class="stage-foot"><span>${esc(host)}</span><span>${lastBeat ? 'SWIPE → OPEN' : ''}</span></div>`
         : '';
       const communityCredit = reel.communityCard && State.activeBeat === 0
-        ? `<div class="community-byline">COMMUNITY CONTRIBUTION · ${esc(reel.communityCard.category)} · BY ${esc(reel.communityCard.authorName || 'SCTHRA CONTRIBUTOR')}</div>`
+        ? `<div class="community-byline">COMMUNITY CONTRIBUTION · ${esc(reel.communityCard.category)} · BY <a href="/profile.html?u=${encodeURIComponent(reel.communityCard.authorUsername || '')}" style="color:inherit;text-decoration:underline;text-underline-offset:3px">${esc(reel.communityCard.authorName || 'SCTHRA CONTRIBUTOR')}</a></div>`
         : '';
       const communitySources = reel.communityCard && lastBeat
         ? `<div class="community-sources">${reel.communityCard.sources.map((source, index) => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">SOURCE ${index + 1} · ${esc(source.label || 'REFERENCE')}</a>`).join('')}</div>
@@ -3212,6 +3212,7 @@
       fitStageToViewport(stage, hasVisualCard);
       stage.querySelector('.photo-frame img')?.addEventListener('load', () => fitStageToViewport(stage, hasVisualCard), { once: true });
       stage.querySelectorAll('.community-sources a').forEach(link => link.addEventListener('click', e => e.stopPropagation()));
+      stage.querySelectorAll('.community-byline a').forEach(link => link.addEventListener('click', e => e.stopPropagation()));
       const reportSelect = stage.querySelector('.community-report-select');
       reportSelect?.addEventListener('click', e => e.stopPropagation());
       reportSelect?.addEventListener('change', async e => {
