@@ -170,6 +170,12 @@ async function buildFlagChallenge(sql, dateKey) {
     } else {
       distractors = shuffle(countries.filter(country => country.code !== answer.code), random).slice(0, 3);
     }
+    if (distractors.length < 3) {
+      const used = new Set([answer.code, ...distractors.map(country => country.code)]);
+      const reserve = shuffle(countries.filter(country => !used.has(country.code)), random)
+        .slice(0, 3 - distractors.length);
+      distractors = [...distractors, ...reserve];
+    }
     const options = shuffle([answer, ...distractors], random).map(country => ({
       code: country.code,
       name: country.name
