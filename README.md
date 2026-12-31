@@ -1,62 +1,55 @@
 # SCTHRA
 
-SCTHRA is a swipe-first discovery app exploring science, culture, technology, history, research and art.
+SCTHRA is a knowledge discovery archive and community focused on clear explanations, credible sources and ideas worth understanding.
 
-## Product features
+**Ownership:** SCTHRA is owned and operated by **VAIIBU**, its parent business. VAIIBU is an India-registered sole proprietorship, not a separately incorporated company.
 
-- Live editorial discovery from public sources including NASA, Wikimedia, arXiv, Hacker News, museums, research publishers and open cultural collections.
-- Swipe/scroll reading stream with progressive content loading.
-- On-device recommendation affinity, source controls and topic presets.
-- Saved/recommended reading archive with optional cloud sync.
-- Shareable editorial cards.
-- Procedural, content-driven audio.
-- Scientific data visualisations.
-- Daily World Temperature Challenge with a server-verified score and shared daily leaderboard.
-- Installable PWA shell with offline access to the app pages.
+## Product
 
-## Architecture
+- Discovery stream covering science, culture, technology, history, research and art.
+- Community knowledge cards with citations and optional remote image URLs.
+- Human editorial review, contributor revision flow, reports and moderation.
+- Member profiles, privacy settings, follows, likes, comments and notifications.
+- Daily World Temperature Challenge as a secondary feature.
+- Installable PWA shell with offline fallback for public static pages.
 
-- Static frontend: `index.html` and `temperature.html`.
-- Vercel Functions: `api/game.js` and `api/profile.js`.
-- PostgreSQL: Neon, accessed through `@neondatabase/serverless`.
-- Weather: Open-Meteo forecast API.
-- PWA: `manifest.webmanifest`, `icon.svg`, `sw.js`.
+## Architecture and cost profile
+
+- Static frontend: HTML, CSS and browser JavaScript.
+- Website and serverless API hosting: Vercel.
+- Database: Neon PostgreSQL through `@neondatabase/serverless`.
+- Authentication: Supabase Auth with Google OAuth.
+- Weather data: Open-Meteo.
+- Remote card images are rendered from their existing HTTPS host; SCTHRA does not upload or store copies.
+- Moderator application notifications use a native `mailto:` draft. The applicant reviews and sends it from their email application; no transactional email provider or API key is needed.
+
+The project is intentionally dependency-light. It does not add a paid analytics service, email provider, object-storage bucket, image-transformation pipeline, queue or scheduled job. It can operate on provider free tiers while usage stays within their quotas. Provider limits and pricing can change, and the account billing tier must be checked in each provider dashboard.
 
 ## Environment
 
-Set `DATABASE_URL` in Vercel for Production, Preview and Development. It must be an encrypted Neon PostgreSQL connection string. Do not expose it to client-side code.
+Set these values in Vercel:
+- `DATABASE_URL`: encrypted Neon PostgreSQL connection string.
+- `SUPABASE_URL`: Supabase project URL.
+- `SUPABASE_ANON_KEY`: Supabase publishable/anon client key, not a service-role secret.
+- `SCTHRA_MODERATOR_EMAILS`: comma-separated owner/admin email addresses.
 
-Install dependencies with `npm install`. Vercel automatically builds the `api/` serverless functions.
+Never expose `DATABASE_URL` or a service-role key in browser code. Google OAuth must be configured in Supabase with the production redirect URL allowlisted.
 
-## Database
+## Public policies
 
-The Neon database contains:
+- `/about.html`
+- `/terms.html`
+- `/privacy.html`
+- `/cookies.html`
+- `/community-guidelines.html`
+- `/acceptable-use.html`
+- `/copyright.html`
+- `/data-requests.html`
+- `/security.html`
+- `/contact.html`
 
-- `profiles`: anonymous player IDs and public display names.
-- `daily_challenges`: one UTC challenge and frozen forecast high per day.
-- `daily_scores`: one verified score per player per UTC day.
-- `saved_items`: cloud-synced saved reading items.
-- `user_preferences`: recommendation weights and disabled source preferences.
-
-The canonical schema is versioned in `database/schema.sql`; all statements use `CREATE TABLE IF NOT EXISTS` so they can be safely reapplied.
-
-## API
-
-- `GET /api/health`: database connectivity and application health check.
-- `GET /api/game`: today's location and top-10 leaderboard.
-- `GET /api/game?playerId=<uuid>`: today's challenge plus the current player's result.
-- `POST /api/game`: submit a temperature guess; the server calculates and stores the score.
-- `GET /api/profile?playerId=<uuid>`: profile, saved items, preferences and score history.
-- `POST /api/profile`: update a profile, save/remove an item, or sync recommendation preferences.
-
-## Guest profiles and privacy
-
-The current profile system is guest-based. A random UUID is stored in the browser and is used to sync a profile across requests. It is not an authenticated account or a secure account-recovery system. Display names and daily leaderboard scores are public. Saved items and preferences are private to the unguessable guest ID but are not protected by email/OAuth authentication. Do not store sensitive personal information in a guest profile.
-
-## Data and attribution
-
-Weather challenge data is provided by Open-Meteo. Its API is used under the applicable free/non-commercial terms and attribution is shown in the game. The discovery stream uses third-party public APIs and feeds; each card links to its source.
+The Privacy Notice describes Google/Supabase authentication, Neon records, Vercel hosting, public member content and external source/image requests. Data access, correction and deletion requests use the published contact process. The policies are operational disclosures, not a legal certification; the Operator should review them and its actual practices with India-qualified counsel.
 
 ## Deployment
 
-The repository is connected to the existing Vercel project `scthra`. Merging to `main` triggers the configured production deployment.
+The repository is connected to the existing Vercel project `scthra`. Commits to `main` trigger a production deployment. The project uses static delivery and Vercel serverless functions; no build step or additional framework is required.

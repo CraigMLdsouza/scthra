@@ -51,7 +51,7 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 <div class="stat"><strong id="total">0</strong><span>TOTAL POINTS</span></div>
 <div class="stat"><strong id="played">0</strong><span>DAYS PLAYED</span></div>
 </div>
-<section class="leaderboard-panel"><div class="board-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="leaderboard"><div class="empty-board">Loading today’s scores…</div></div></section><div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · <a href="/privacy.html">PRIVACY</a> · NEW CHALLENGE EVERY UTC DAY</div>
+<section class="leaderboard-panel"><div class="board-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="leaderboard"><div class="empty-board">Loading today’s scores…</div></div></section><div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · <a href="/privacy.html">PRIVACY</a> · <a href="/terms.html">TERMS</a> · <a href="/contact.html">CONTACT</a> · A VAIIBU PRODUCT · NEW CHALLENGE EVERY UTC DAY</div>
 </main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -59,7 +59,7 @@ const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publi
 const $=id=>document.getElementById(id);
 let session=null;
 let id=null;
-let profileName="Explorer "+id.slice(0,4).toUpperCase();
+let profileName="Explorer";
 let challenge=null;
 let history=[];
 const guess=$("guess"),slider=$("slider");

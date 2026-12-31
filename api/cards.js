@@ -82,6 +82,7 @@ export default async function handler(req, res) {
 
     if (!["submit", "revise"].includes(action)) return res.status(400).json({ error: "Unknown action." });
     if (body.acceptedRules !== true) return res.status(400).json({ error: "Confirm the community standards before submitting." });
+    if (body.acceptedPolicies !== true) return res.status(400).json({ error: "Confirm the Terms of Service, Privacy Notice and 18+ requirement before submitting." });
     const card = normaliseCardInput(body);
     if (card.errors.length) return res.status(400).json({ error: card.errors[0], errors: card.errors });
     const daily = await db`SELECT COUNT(*)::int AS total FROM community_cards
