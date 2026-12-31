@@ -20,7 +20,7 @@ export default async function handler(req,res){
  const b=req.body||{},a=String(b.action||""),id=String(b.cardId||"");
  if(a==="follow"||a==="unfollow"){
   const target=String(b.userId||"");if(!UUID.test(target)||target===user.id)return res.status(400).json({error:"Invalid profile"});
-  if(a==="follow"){await sql`INSERT INTO profile_follows(follower_id,followed_id) SELECT ${user.id},player_id FROM profiles WHERE player_id=${target} ON CONFLICT DO NOTHING`;return res.status(200).json({following:true})}
+  if(a==="follow"){const p=await sql`SELECT is_private FROM profiles WHERE player_id=${target} LIMIT 1`;if(!p.length)return res.status(404).json({error:"Profile not found"});const state=p[0].is_private?'pending':'accepted';await sql`INSERT INTO profile_follows(follower_id,followed_id,status) VALUES(${user.id},${target},${state}) ON CONFLICT(follower_id,followed_id) DO UPDATE SET status=EXCLUDED.status`;return res.status(200).json({following:state==='accepted',requested:state==='pending'})}
   await sql`DELETE FROM profile_follows WHERE follower_id=${user.id} AND followed_id=${target}`;return res.status(200).json({following:false});
  }
  if(a==="like"||a==="unlike"){
