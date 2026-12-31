@@ -249,9 +249,18 @@
       transition: border-color 0.45s ease, color 0.45s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease;
     }
 
-    .hud-btn:hover {
-      border-color: var(--accent-mid);
-    }
+    .hud-btn:hover { border-color: var(--accent-mid); }
+    .publish-cta { background: var(--accent); border-color: var(--accent); color: #100f0b; font-weight: 700; letter-spacing: .1em; }
+    .publish-cta:hover { background: #f0cb78; border-color: #f0cb78; color: #100f0b; }
+    .community-byline { margin: 16px auto 0; width: min(100%, 540px); color: var(--accent); font: 9px var(--font-mono); letter-spacing: .16em; text-align: center; }
+    .community-sources { width: min(100%, 560px); margin: 14px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .community-sources a { border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 10px; color: var(--ink-soft); font: 9px var(--font-mono); letter-spacing: .07em; text-decoration: none; }
+    .community-sources a:hover { border-color: var(--accent-mid); color: var(--accent); }
+    .community-report-wrap { display:flex; justify-content:center; margin: 12px auto 0; }
+    .community-report-select { appearance:none; border:1px solid var(--hairline); border-radius:999px; padding:7px 10px; background:rgba(9,9,12,.88); color:var(--ink-dim); font:9px var(--font-mono); letter-spacing:.1em; max-width:100%; }
+    .community-nav-link { display:block; margin:8px 0; padding:10px 12px; border:1px solid var(--hairline); border-radius:9px; color:var(--ink-soft); text-decoration:none; font:9px var(--font-mono); letter-spacing:.12em; }
+    .community-nav-link:hover { border-color:var(--accent-mid); color:var(--accent); }
+    @media(max-width:520px) { .publish-cta { padding:0 9px; font-size:9px; } .publish-cta span { display:none; } }
 
     .hud-btn:active {
       transform: scale(0.92);
@@ -1076,6 +1085,7 @@
     </div>
     <div class="hud-right">
       <a class="hud-btn" href="/temperature.html" title="Daily World Temperature Challenge" aria-label="Play Daily Temperature Challenge" style="text-decoration:none;">°C</a>
+      <button class="hud-btn publish-cta" id="btn-contribute" title="Publish a knowledge card" aria-label="Publish a knowledge card">＋ <span>PUBLISH</span></button>
       <button class="hud-btn active" id="btn-sound" title="Toggle Content-Driven Sound (M)" aria-label="Toggle Sound">
         <svg id="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -1158,6 +1168,11 @@
       <div class="cloud-profile-edit"><input id="cloud-player-name" maxlength="24" minlength="2" placeholder="Choose a name"><button type="button" id="cloud-save-name">SAVE</button></div>
       <div id="cloud-profile-status" role="status">SYNCING YOUR PERSONAL ARCHIVE…</div>
     </div>
+    <div class="drawer-title" style="margin-top: 18px;"><span>KNOWLEDGE COMMUNITY</span></div>
+    <a class="community-nav-link" href="/contribute.html">＋ PUBLISH A KNOWLEDGE CARD</a>
+    <a class="community-nav-link" href="/contribute.html#submissions">YOUR SUBMISSIONS & REVIEW STATUS</a>
+    <a class="community-nav-link" href="/community-guidelines.html">COMMUNITY STANDARDS & EDITORIAL POLICY</a>
+    <a class="community-nav-link" href="/moderation.html">EDITORIAL MODERATION DESK ↗</a>
     <div class="drawer-title" style="margin-top: 12px;">
       <span>RESONATED ARCHIVE</span>
     </div>
@@ -3160,6 +3175,21 @@
       const footHtml = host
         ? `<div class="stage-foot"><span>${esc(host)}</span><span>${lastBeat ? 'SWIPE → OPEN' : ''}</span></div>`
         : '';
+      const communityCredit = reel.communityCard && State.activeBeat === 0
+        ? `<div class="community-byline">COMMUNITY CONTRIBUTION · ${esc(reel.communityCard.category)} · BY ${esc(reel.communityCard.authorName || 'SCTHRA CONTRIBUTOR')}</div>`
+        : '';
+      const communitySources = reel.communityCard && lastBeat
+        ? `<div class="community-sources">${reel.communityCard.sources.map((source, index) => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">SOURCE ${index + 1} · ${esc(source.label || 'REFERENCE')}</a>`).join('')}</div>
+           <div class="community-report-wrap"><select class="community-report-select" aria-label="Report this knowledge card" data-card-id="${esc(reel.communityCard.id)}">
+             <option value="">REPORT CONTENT</option>
+             <option value="misinformation">Potential misinformation</option>
+             <option value="no_sources">Missing or weak sources</option>
+             <option value="spam">Promotion or spam</option>
+             <option value="plagiarism">Possible plagiarism</option>
+             <option value="abuse">Abusive or harmful content</option>
+             <option value="other">Other concern</option>
+           </select></div>`
+        : '';
 
       stage.innerHTML = `
         <div class="stage-kicker">
@@ -3167,6 +3197,8 @@
           ${counterHtml}
         </div>
         ${bodyHtml}
+        ${communityCredit}
+        ${communitySources}
         ${footHtml}
       `;
 
@@ -3175,6 +3207,24 @@
       stage.style.setProperty('--lead-scale', (leadScale * (hasVisualCard ? 0.92 : 1)).toFixed(2));
       fitStageToViewport(stage, hasVisualCard);
       stage.querySelector('.photo-frame img')?.addEventListener('load', () => fitStageToViewport(stage, hasVisualCard), { once: true });
+      stage.querySelectorAll('.community-sources a').forEach(link => link.addEventListener('click', e => e.stopPropagation()));
+      const reportSelect = stage.querySelector('.community-report-select');
+      reportSelect?.addEventListener('click', e => e.stopPropagation());
+      reportSelect?.addEventListener('change', async e => {
+        e.stopPropagation();
+        const reason = e.currentTarget.value;
+        if (!reason) return;
+        if (!CloudSync.session) { showToast('SIGN IN TO REPORT A CARD'); e.currentTarget.value = ''; return; }
+        e.currentTarget.disabled = true;
+        try {
+          await CloudSync.request('/api/cards', { method:'POST', body:JSON.stringify({ action:'report', cardId:reel.communityCard.id, reason }) });
+          e.currentTarget.innerHTML = '<option value="">REPORT RECEIVED · THANK YOU</option>';
+          showToast('REPORT SENT TO THE EDITORIAL TEAM');
+        } catch (error) {
+          e.currentTarget.disabled = false; e.currentTarget.value = '';
+          showToast(error.message || 'REPORT COULD NOT BE SENT');
+        }
+      });
 
       const visualEl = stage.querySelector('.photo-frame, .data-viz-card');
       if (visualEl) {
@@ -3874,6 +3924,8 @@
       drawer.classList.remove('open');
     }
 
+    document.getElementById('btn-contribute')?.addEventListener('click', () => { window.location.href = '/contribute.html'; });
+
     document.getElementById('btn-sound').addEventListener('click', (e) => {
       e.stopPropagation();
       ContentAudio.toggle();
@@ -4016,10 +4068,53 @@
       }
     }
 
+    let communityOffset = 0;
+    let communityLoading = false;
+    async function loadCommunityCards() {
+      if (communityLoading) return;
+      communityLoading = true;
+      try {
+        const response = await fetch('/api/cards?limit=8&offset=' + communityOffset, { headers:{Accept:'application/json'}, signal:AbortSignal.timeout(7000) });
+        if (!response.ok) return;
+        const data = await response.json();
+        const rows = data.cards || [];
+        if (rows.length) communityOffset += rows.length;
+        const styles = { AI:'#a78bfa', TECH:'#4ade80', SCIENCE:'#c084fc', BUSINESS:'#fbbf24', COSMOS:'#7dd3fc', EARTH:'#2dd4bf', ART:'#f472b6', HISTORY:'#eab308', CULTURE:'#fb7185', ARCHIVE:'#fcd34d', BOOKS:'#93c5fd' };
+        const reels = [];
+        for (const row of rows) {
+          const id = 'community-' + row.id;
+          if (!row.id || SeenRegistry.has(id, row.title) || State.reels.some(item => item.id === id) || Recommender.disabled.has(row.category)) continue;
+          const sources = Array.isArray(row.sources) ? row.sources.filter(source => source && /^https:\/\//i.test(source.url || '')) : [];
+          if (!sources.length) continue;
+          const bodyText = row.body + '\\n\\nKey takeaway: ' + row.key_takeaway;
+          const beatsRaw = Distiller.buildDynamicBeats({
+            kickerPrefix: 'COMMUNITY KNOWLEDGE // ' + row.category,
+            title: row.title,
+            subtitle: row.summary,
+            bodyText,
+            hasPhoto: false
+          });
+          const reel = LiveWebIngestor.composeReel({
+            id, domain: row.category, typo:'typo-editorial', accent:styles[row.category] || '#e2b857',
+            sourceUrl:sources[0].url, title:row.title, verifiedPhoto:null, beatsRaw
+          });
+          reel.communityCard = { id:row.id, category:row.category, authorName:row.author_name, sources };
+          if (reel.beats.length && Quality.worthy(reel)) reels.push(reel);
+        }
+        Recommender.rankBatch(reels).forEach(reel => {
+          appendReel(reel);
+          SeenRegistry.mark(reel.id, reel.title);
+        });
+      } catch (error) {
+        console.warn('SCTHRA community feed unavailable:', error.message);
+      } finally { communityLoading = false; }
+    }
+
     async function harvestNextWave() {
       if (State.fetching) return;
       State.fetching = true;
       try {
+        loadCommunityCards();
         // Retry with fresh source picks if a wave yields nothing (rate limits, dedupe, offline blips)
         for (let attempt = 0; attempt < 3; attempt++) {
           const incoming = [];
