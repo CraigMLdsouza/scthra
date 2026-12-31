@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#050505;--panel:#0c0c0b;--ink:#f1eee7;--muted:#a49d91;--dim:#68635b;--line:#302b22;--gold:#c9a96e;--goldSoft:#c9a96e19;--mono:"JetBrains Mono",monospace;--sans:Manrope,sans-serif;--serif:"Instrument Serif",Georgia,serif}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#c9a96e13,transparent 38rem),var(--bg);color:var(--ink);font-family:var(--sans)}a{color:inherit;text-decoration:none}button,input{font:inherit}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,5vw)}.brand{font:11px var(--mono);letter-spacing:.28em;display:flex;align-items:center;gap:10px}.brand img{width:25px;height:25px;object-fit:contain}.back{color:var(--gold);font:9px var(--mono);letter-spacing:.1em}.shell{width:min(1050px,calc(100% - 36px));margin:auto;padding:42px 0 90px}.eyebrow{font:9px var(--mono);letter-spacing:.22em;color:var(--gold)}h1{font:clamp(50px,8vw,82px)/.95 var(--serif);font-weight:400;margin:14px 0 12px}.intro{font-size:13px;color:var(--muted);line-height:1.8;max-width:580px}.date-row{display:flex;align-items:center;gap:10px;color:var(--dim);font:9px var(--mono);letter-spacing:.12em;margin:22px 0 28px}.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px #c9a96e88}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.game-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#11110f,#080808);padding:22px;min-height:210px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}.game-card:hover,.game-card[aria-selected="true"]{border-color:#9d8050;transform:translateY(-2px)}.game-card[aria-selected="true"]{background:linear-gradient(145deg,#17140f,#090909)}.game-no{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}.game-card h2{font:34px var(--serif);font-weight:400;margin:24px 0 8px}.game-card p{font-size:11px;line-height:1.7;color:var(--muted);max-width:360px}.game-arrow{position:absolute;right:20px;top:18px;color:var(--gold);font:18px var(--mono)}.playarea{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#10100e,#080808);padding:clamp(20px,4vw,36px);min-height:400px}.play-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.tag{font:8px var(--mono);letter-spacing:.16em;color:var(--gold);border:1px solid #5e4c30;border-radius:99px;padding:7px 10px}.game-date{font:9px var(--mono);color:var(--dim);letter-spacing:.1em}.prompt{font:clamp(26px,4.5vw,42px)/1.15 var(--serif);font-weight:400;max-width:700px;margin:30px 0 12px}.sub{font-size:12px;color:var(--muted);line-height:1.75;max-width:680px}.year-display{text-align:center;font:clamp(50px,10vw,76px) var(--serif);color:var(--gold);margin:28px 0 6px}.year-range{display:flex;justify-content:space-between;color:var(--dim);font:9px var(--mono);margin:8px 0 20px}input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}.action{height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#17130c;font:9px var(--mono);letter-spacing:.13em;cursor:pointer;margin-top:20px}.action:disabled{opacity:.45;cursor:not-allowed}.result{display:none;border-top:1px solid var(--line);margin-top:24px;padding-top:22px}.result.show{display:block}.answer-year{font:48px var(--serif);color:var(--gold);margin:7px 0}.explain{font-size:12px;line-height:1.8;color:var(--muted);max-width:690px}.source{display:inline-block;margin-top:12px;color:var(--gold);font:9px var(--mono);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px}.cryptic-art{display:grid;grid-template-columns:1fr 40px 1fr;gap:12px;align-items:center;max-width:470px;margin:30px auto 24px}.clue-tile{min-height:110px;border:1px solid var(--line);background:#090909;border-radius:13px;display:grid;place-items:center;text-align:center;padding:14px}.clue-tile strong{font:42px var(--serif);color:var(--gold)}.clue-tile span{font:8px var(--mono);letter-spacing:.12em;color:var(--dim);margin-top:4px}.plus{text-align:center;font:25px var(--serif);color:var(--gold)}.cryptic-prompt{text-align:center;font:clamp(24px,4.2vw,38px)/1.2 var(--serif);margin:10px auto 0;max-width:650px}.answer-wrap{display:flex;gap:8px;max-width:500px;margin:24px auto 0}.answer-wrap input{min-width:0;flex:1;background:#080808;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:12px 14px;font:12px var(--sans);outline:none}.answer-wrap input:focus{border-color:var(--gold)}.timer{font:26px var(--mono);color:var(--gold)}.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}.hint{border:1px solid var(--line);background:#0a0a09;color:var(--muted);border-radius:99px;padding:9px 12px;font:8px var(--mono);letter-spacing:.08em;cursor:pointer}.hint:disabled{opacity:.32;cursor:not-allowed}.feedback{text-align:center;min-height:24px;margin:16px 0 0;color:var(--muted);font:10px var(--mono);letter-spacing:.07em;line-height:1.7}.score{text-align:center;font:34px var(--serif);color:var(--gold);margin:9px 0}.footnote{margin-top:24px;border-top:1px solid var(--line);padding-top:15px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;line-height:1.8}.hidden{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.game-card{min-height:175px}.game-card h2{margin-top:16px}.play-head{align-items:flex-start;flex-direction:column}.cryptic-art{grid-template-columns:1fr 28px 1fr}.clue-tile{min-height:90px}}@media(max-width:420px){.top{padding:0 15px}.shell{padding-top:30px}.answer-wrap{flex-direction:column}.answer-wrap .action{width:100%;margin-top:0}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#c9a96e13,transparent 38rem),var(--bg);color:var(--ink);font-family:var(--sans)}a{color:inherit;text-decoration:none}button,input{font:inherit}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,5vw)}.brand{font:11px var(--mono);letter-spacing:.28em;display:flex;align-items:center;gap:10px}.brand img{width:25px;height:25px;object-fit:contain}.back{color:var(--gold);font:9px var(--mono);letter-spacing:.1em}.shell{width:min(1050px,calc(100% - 36px));margin:auto;padding:42px 0 90px}.eyebrow{font:9px var(--mono);letter-spacing:.22em;color:var(--gold)}h1{font:clamp(50px,8vw,82px)/.95 var(--serif);font-weight:400;margin:14px 0 12px}.intro{font-size:13px;color:var(--muted);line-height:1.8;max-width:580px}.date-row{display:flex;align-items:center;gap:10px;color:var(--dim);font:9px var(--mono);letter-spacing:.12em;margin:22px 0 28px}.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px #c9a96e88}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.game-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#11110f,#080808);padding:22px;min-height:210px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}.game-card:hover,.game-card[aria-selected="true"]{border-color:#9d8050;transform:translateY(-2px)}.game-card[aria-selected="true"]{background:linear-gradient(145deg,#17140f,#090909)}.game-no{font:9px var(--mono);letter-spacing:.16em;color:var(--gold)}.game-card h2{font:34px var(--serif);font-weight:400;margin:24px 0 8px}.game-card p{font-size:11px;line-height:1.7;color:var(--muted);max-width:360px}.game-arrow{position:absolute;right:20px;top:18px;color:var(--gold);font:18px var(--mono)}.playarea{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#10100e,#080808);padding:clamp(20px,4vw,36px);min-height:400px}.play-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.tag{font:8px var(--mono);letter-spacing:.16em;color:var(--gold);border:1px solid #5e4c30;border-radius:99px;padding:7px 10px}.game-date{font:9px var(--mono);color:var(--dim);letter-spacing:.1em}.prompt{font:clamp(26px,4.5vw,42px)/1.15 var(--serif);font-weight:400;max-width:700px;margin:30px 0 12px}.sub{font-size:12px;color:var(--muted);line-height:1.75;max-width:680px}.year-display{text-align:center;font:clamp(50px,10vw,76px) var(--serif);color:var(--gold);margin:28px 0 6px}.year-range{display:flex;justify-content:space-between;color:var(--dim);font:9px var(--mono);margin:8px 0 20px}input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}.action{height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#17130c;font:9px var(--mono);letter-spacing:.13em;cursor:pointer;margin-top:20px}.action:disabled{opacity:.45;cursor:not-allowed}.result{display:none;border-top:1px solid var(--line);margin-top:24px;padding-top:22px}.result.show{display:block}.answer-year{font:48px var(--serif);color:var(--gold);margin:7px 0}.explain{font-size:12px;line-height:1.8;color:var(--muted);max-width:690px}.source{display:inline-block;margin-top:12px;color:var(--gold);font:9px var(--mono);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px}.cryptic-art{display:grid;grid-template-columns:1fr 40px 1fr;gap:12px;align-items:center;max-width:470px;margin:30px auto 24px}.clue-tile{min-height:110px;border:1px solid var(--line);background:#090909;border-radius:13px;display:grid;place-items:center;text-align:center;padding:14px}.clue-tile strong{font:42px var(--serif);color:var(--gold)}.clue-tile span{font:8px var(--mono);letter-spacing:.12em;color:var(--dim);margin-top:4px}.plus{text-align:center;font:25px var(--serif);color:var(--gold)}.cryptic-prompt{text-align:center;font:clamp(24px,4.2vw,38px)/1.2 var(--serif);margin:10px auto 0;max-width:650px}.answer-wrap{display:flex;gap:8px;max-width:500px;margin:24px auto 0}.answer-wrap input{min-width:0;flex:1;background:#080808;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:12px 14px;font:12px var(--sans);outline:none}.answer-wrap input:focus{border-color:var(--gold)}.timer{font:26px var(--mono);color:var(--gold)}.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}.hint{border:1px solid var(--line);background:#0a0a09;color:var(--muted);border-radius:99px;padding:9px 12px;font:8px var(--mono);letter-spacing:.08em;cursor:pointer}.hint:disabled{opacity:.32;cursor:not-allowed}.feedback{text-align:center;min-height:24px;margin:16px 0 0;color:var(--muted);font:10px var(--mono);letter-spacing:.07em;line-height:1.7}.score{text-align:center;font:34px var(--serif);color:var(--gold);margin:9px 0}.leaderboard{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}.leaderboard-heading{display:flex;justify-content:space-between;gap:10px;color:var(--gold);font:8px var(--mono);letter-spacing:.14em;margin-bottom:8px}.leader-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:11px}.leader-rank{font:9px var(--mono);color:var(--dim)}.leader-name{color:var(--muted)}.leader-row.is-me .leader-name,.leader-row.is-me strong{color:var(--gold)}.leader-row strong{font:12px var(--mono);color:var(--ink)}.leader-empty{padding:12px 0;color:var(--dim);font-size:11px}.footnote{margin-top:24px;border-top:1px solid var(--line);padding-top:15px;color:var(--dim);font:8px var(--mono);letter-spacing:.08em;line-height:1.8}.hidden{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.game-card{min-height:175px}.game-card h2{margin-top:16px}.play-head{align-items:flex-start;flex-direction:column}.cryptic-art{grid-template-columns:1fr 28px 1fr}.clue-tile{min-height:90px}}@media(max-width:420px){.top{padding:0 15px}.shell{padding-top:30px}.answer-wrap{flex-direction:column}.answer-wrap .action{width:100%;margin-top:0}}
 </style>
 </head>
 <body>
@@ -28,7 +28,7 @@
 <input id="year-slider" type="range" min="1700" max="2026" value="1900" step="1" aria-label="Choose an invention year">
 <div class="year-range"><span>1700</span><span>2026</span></div>
 <button class="action" id="submit-year" type="button">LOCK IN YEAR ↗</button>
-<div class="result" id="invention-result" aria-live="polite"><div class="tag">HISTORICAL REVEAL</div><div class="answer-year" id="actual-year"></div><p class="explain" id="invention-explain"></p><a class="source" id="invention-source" href="#" target="_blank" rel="noopener noreferrer">OPEN HISTORICAL SOURCE ↗</a><div class="score" id="invention-score"></div></div>
+<div class="result" id="invention-result" aria-live="polite"><div class="tag">HISTORICAL REVEAL</div><div class="answer-year" id="actual-year"></div><p class="explain" id="invention-explain"></p><a class="source" id="invention-source" href="#" target="_blank" rel="noopener noreferrer">OPEN HISTORICAL SOURCE ↗</a><div class="score" id="invention-score"></div></div><section class="leaderboard"><div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="invention-board"><div class="leader-empty">Loading today’s scores…</div></div></section>
 </section>
 <section class="playarea hidden" id="cryptic-game">
 <div class="play-head"><span class="tag">60-SECOND MYSTERY · ONE ATTEMPT</span><span class="timer" id="timer">01:00</span></div>
@@ -38,7 +38,7 @@
 <div class="answer-wrap"><input id="cryptic-answer" maxlength="30" autocomplete="off" placeholder="Your answer…" aria-label="Cryptic answer"><button class="action" id="submit-cryptic" type="button">SOLVE ↗</button></div>
 <div class="hints"><button class="hint" id="hint-1" type="button">HINT 01 · −150</button><button class="hint" id="hint-2" type="button" disabled>HINT 02 · −150</button><button class="hint" id="hint-3" type="button" disabled>HINT 03 · −150</button></div>
 <div class="feedback" id="cryptic-feedback" role="status" aria-live="polite">YOUR MINUTE STARTS WHEN YOU FIRST INTERACT.</div>
-<div class="result" id="cryptic-result"><div class="tag" id="cryptic-result-label">MYSTERY REVEAL</div><div class="answer-year" id="cryptic-solution"></div><p class="explain" id="cryptic-explanation"></p><div class="score" id="cryptic-score"></div></div>
+<div class="result" id="cryptic-result"><div class="tag" id="cryptic-result-label">MYSTERY REVEAL</div><div class="answer-year" id="cryptic-solution"></div><p class="explain" id="cryptic-explanation"></p><div class="score" id="cryptic-score"></div></div><section class="leaderboard"><div class="leaderboard-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="cryptic-board"><div class="leader-empty">Loading today’s scores…</div></div></section>
 </section>
 <div class="footnote">YOUR DAILY SCORES ARE SAVED ON THIS DEVICE. THE TEMPERATURE CHALLENGE HAS ITS OWN GLOBAL LEADERBOARD. <br>HISTORY FACTS ARE LINKED TO THEIR SOURCES; “INVENTED” CAN MEAN A PATENT, A WORKING DEMONSTRATION OR A FIRST PRACTICAL VERSION, SO EACH QUESTION STATES THE MILESTONE USED.</div>
 </main>
@@ -49,48 +49,177 @@ const session=(await supabase.auth.getSession()).data.session;
 if(!session){location.replace("/signin.html?next="+encodeURIComponent("/games.html"));}
 else{
 const $=id=>document.getElementById(id);
-const date=new Date().toISOString().slice(0,10);$("today").textContent=date+" · UTC";
-const seed=Number(date.replaceAll("-",""));
-const inventions=[
- {name:"The daguerreotype",year:1839,question:"In what year was Daguerre's photographic process publicly announced?",sub:"Use the year the daguerreotype was announced in France; earlier photographic experiments came before it.",explain:"Louis Daguerre's daguerreotype process was announced in France in 1839. The process fixed an image on a polished, light-sensitive silver-coated plate. This question counts the public announcement milestone.",source:"https://www.rct.uk/group/381/content/explore/themes/photographic-technologies/daguerreotype"},
- {name:"The telephone",year:1876,question:"In what year did the telephone reach its first defining patent milestone?",sub:"Count Alexander Graham Bell's first telephone patent—not the later spread of telephone networks.",explain:"Alexander Graham Bell received the first telephone patent on 7 March 1876. Three days later, he and Thomas Watson made the first successfully transmitted telephone message. SCTHRA uses the patent year as the answer.",source:"https://www.si.edu/collections/snapshot/alexander-graham-bells-large-box-telephone"},
- {name:"The first practical petrol automobile",year:1886,question:"In what year did Carl Benz patent his pioneering petrol-powered motor car?",sub:"Use the patent year for the first practical automobile with an internal-combustion engine.",explain:"Carl Benz filed the patent for his gas-engine vehicle on 29 January 1886. The Benz Patent-Motorwagen is widely treated as the first practical automobile powered by an internal-combustion engine.",source:"https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html"},
- {name:"The World Wide Web",year:1989,question:"In what year was the idea for the World Wide Web proposed at CERN?",sub:"Count Tim Berners-Lee's first proposal, not the later launch of the first website or the public release of the software.",explain:"Tim Berners-Lee proposed the World Wide Web at CERN in 1989 as a way to share information across research institutions. The first browser and server followed in 1990; the software entered the public domain in 1993.",source:"https://home.cern/science/computing/the-birth-of-the-web"},
- {name:"The integrated circuit",year:1958,question:"In what year was the first integrated circuit demonstrated?",sub:"Think of the early semiconductor circuit that helped make modern electronics possible.",explain:"In 1958, Texas Instruments engineer Jack Kilby demonstrated an integrated circuit, combining multiple circuit elements on a single piece of semiconductor material.",source:"https://www.si.edu/object/jack-kilbys-integrated-circuit%3Anmah_689592"}
-];
-const puzzles=[
- {left:"C",leftLabel:"100 IN ROMAN NUMERALS",right:"🔒",rightLabel:"SOMETHING THAT SECURES",prompt:"A century secures a keeper of time (5)",answer:"CLOCK",hints:["C is the Roman numeral for one hundred.","A synonym for “secures” can be a four-letter noun.","Put the two parts together: C + LOCK."],explain:"C is 100 in Roman numerals. LOCK can mean to secure. C + LOCK gives CLOCK—the definition is “a keeper of time.”"},
- {left:"⌨",leftLabel:"KEYS, BUT NO LOCKS",right:"␣",rightLabel:"A SPACE, BUT NO ROOM",prompt:"It has keys but no locks, and space but no room (8)",answer:"KEYBOARD",hints:["You use it to enter text into a computer.","The space clue points to a familiar long key.","It begins with KEY and ends with BOARD."],explain:"A keyboard has keys, including a space bar, but it has neither door locks nor a physical room inside it."},
- {left:"☀",leftLabel:"LIGHT SOURCE",right:"✍",rightLabel:"A FORM OF WRITING",prompt:"Light and writing combine to preserve a moment (10)",answer:"PHOTOGRAPH",hints:["The first part comes from the Greek word for light.","The second part is a word for writing or drawing.","Combine PHOTO + GRAPH."],explain:"PHOTO comes from a Greek root meaning light; GRAPH relates to writing or drawing. A photograph is literally a light-made image."},
- {left:"🔊",leftLabel:"A SOUND IS MADE",right:"↩",rightLabel:"IT COMES BACK",prompt:"A sound returns after the source falls silent (4)",answer:"ECHO",hints:["You might hear one in a canyon.","It is a reflected sound.","The answer begins with E."],explain:"An echo is a reflected sound that arrives back at the listener after the original sound."},
- {left:"🌞",leftLabel:"BRIGHT LIGHT",right:"◼",rightLabel:"A DARK SHAPE",prompt:"I follow you in bright light, but vanish in the dark (6)",answer:"SHADOW",hints:["It changes shape as the light moves.","It appears when an object blocks light.","The answer begins with S and ends with W."],explain:"A shadow is the dark shape formed when an object blocks light. Its shape and length change with the position of the light source."},
- {left:"🕸",leftLabel:"SPIDER'S WORK",right:"🌐",rightLabel:"A BROWSER OPENS IT",prompt:"A spider spins one; a browser opens millions (3)",answer:"WEB",hints:["It is made from connected strands or links.","The World Wide version connects documents and resources.","The answer is a three-letter word."],explain:"A web is a network of interlinked strands. The World Wide Web uses links to connect information across the internet."},
- {left:"1",leftLabel:"ON",right:"0",rightLabel:"OFF",prompt:"A language of machines, built from just two digits (6)",answer:"BINARY",hints:["It is the base-two number system.","It represents values using only 0 and 1.","The answer begins with BI."],explain:"Binary is a base-two numeral system. Digital computers represent and process information using combinations of 0s and 1s."}
-];
-const item=inventions[seed%inventions.length],puzzle=puzzles[seed%puzzles.length];
-const key="SCTHRA_daily_games_v1";let saved={};
-try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch{saved={}}
-const todaySaved=saved[date]||{};
-function persist(){saved[date]={...todaySaved};const keys=Object.keys(saved).sort();for(const k of keys.slice(0,-60))delete saved[k];try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
-function choose(which){const isInvention=which==="invention";$("pick-invention").setAttribute("aria-selected",String(isInvention));$("pick-cryptic").setAttribute("aria-selected",String(!isInvention));$("invention-game").classList.toggle("hidden",!isInvention);$("cryptic-game").classList.toggle("hidden",isInvention);}
-$("pick-invention").onclick=()=>choose("invention");$("pick-cryptic").onclick=()=>choose("cryptic");
-$("invention-date").textContent=date+" · UTC";$("invention-question").textContent=item.question;$("invention-sub").textContent=item.sub;
-const range=$("year-slider");range.addEventListener("input",()=>$("year-value").textContent=range.value);
-function showInvention(record){$("year-value").textContent=record.guess;$("actual-year").textContent=String(item.year);$("invention-explain").textContent=item.explain;$("invention-source").href=item.source;$("invention-score").textContent=record.score.toLocaleString()+" POINTS · "+Math.abs(record.guess-item.year)+" YEARS OFF";$("invention-result").classList.add("show");range.disabled=true;$("submit-year").disabled=true;$("submit-year").textContent="TODAY'S GUESS LOCKED";}
-if(todaySaved.invention)showInvention(todaySaved.invention);
-$("submit-year").onclick=()=>{const guess=Number(range.value),score=Math.round(1000*Math.exp(-Math.abs(guess-item.year)/18));todaySaved.invention={guess,score};persist();showInvention(todaySaved.invention)};
-$("clue-left").textContent=puzzle.left;$("clue-left-label").textContent=puzzle.leftLabel;$("clue-right").textContent=puzzle.right;$("clue-right-label").textContent=puzzle.rightLabel;$("cryptic-prompt").textContent=puzzle.prompt;
-let startedAt=null,remaining=60,timerId=null,hints=0,finished=false;
-function tick(){if(finished)return;if(!startedAt)startedAt=Date.now();remaining=Math.max(0,60-Math.floor((Date.now()-startedAt)/1000));$("timer").textContent="00:"+String(remaining).padStart(2,"0");if(remaining<=0)finish(false,"TIME EXPIRED");}
-function startClock(){if(timerId)return;startedAt=Date.now();timerId=setInterval(tick,250);}
-function finish(correct,message){if(finished)return;finished=true;if(timerId)clearInterval(timerId);const elapsed=startedAt?Math.min(60,Math.floor((Date.now()-startedAt)/1000)):0;const score=correct?Math.max(100,1000-hints*150-Math.floor(elapsed*3)):0;todaySaved.cryptic={correct,score,hints,answer:puzzle.answer};persist();$("cryptic-answer").disabled=true;$("submit-cryptic").disabled=true;for(let i=1;i<=3;i++)$("hint-"+i).disabled=true;$("cryptic-result-label").textContent=correct?"MYSTERY SOLVED":"MYSTERY REVEALED";$("cryptic-solution").textContent=puzzle.answer;$("cryptic-explanation").textContent=puzzle.explain;$("cryptic-score").textContent=score.toLocaleString()+" POINTS";$("cryptic-result").classList.add("show");$("cryptic-feedback").textContent=message+" · "+elapsed+" SECONDS";}
-function revealHint(n){if(finished||n!==hints+1)return;startClock();hints=n;$("cryptic-feedback").textContent=puzzle.hints[n-1];$("hint-"+n).disabled=true;if(n<3)$("hint-"+(n+1)).disabled=false;}
-for(let i=1;i<=3;i++)$("hint-"+i).onclick=()=>revealHint(i);
-$("cryptic-answer").addEventListener("focus",startClock);$("cryptic-answer").addEventListener("input",startClock);
-$("cryptic-answer").addEventListener("keydown",event=>{if(event.key==="Enter")$("submit-cryptic").click()});
-$("submit-cryptic").onclick=()=>{startClock();const answer=$("cryptic-answer").value.toUpperCase().replace(/[^A-Z]/g,"");if(!answer){$("cryptic-feedback").textContent="TYPE AN ANSWER FIRST.";return}finish(answer===puzzle.answer,answer===puzzle.answer?"CORRECT":"NOT QUITE");};
-if(todaySaved.cryptic){finished=true;$("cryptic-answer").disabled=true;$("submit-cryptic").disabled=true;for(let i=1;i<=3;i++)$("hint-"+i).disabled=true;$("cryptic-result-label").textContent=todaySaved.cryptic.correct?"MYSTERY SOLVED":"MYSTERY REVEALED";$("cryptic-solution").textContent=puzzle.answer;$("cryptic-explanation").textContent=puzzle.explain;$("cryptic-score").textContent=Number(todaySaved.cryptic.score).toLocaleString()+" POINTS";$("cryptic-result").classList.add("show");$("cryptic-feedback").textContent=todaySaved.cryptic.correct?"TODAY'S MYSTERY SOLVED":"TODAY'S MYSTERY COMPLETED";}
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=async(payload)=>{
+ const response=await fetch("/api/daily-games",{
+  method:payload?"POST":"GET",
+  headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+  ...(payload?{body:JSON.stringify(payload)}:{})
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"Could not load today's mini-games.");
+ return data;
+};
+const state={date:null,data:null,startedAt:null,timer:null,startPromise:null,submitting:false,hintsUsed:0,finished:false};
+function choose(which){
+ const invention=which==="invention";
+ $("pick-invention").setAttribute("aria-selected",String(invention));
+ $("pick-cryptic").setAttribute("aria-selected",String(!invention));
+ $("invention-game").classList.toggle("hidden",!invention);
+ $("cryptic-game").classList.toggle("hidden",invention);
 }
+$("pick-invention").onclick=()=>choose("invention");
+$("pick-cryptic").onclick=()=>choose("cryptic");
+function renderLeaderboard(id,rows){
+ const host=$(id);host.innerHTML="";
+ if(!rows?.length){const empty=document.createElement("div");empty.className="leader-empty";empty.textContent="No scores yet today. Set the first mark.";host.appendChild(empty);return;}
+ rows.forEach((row,index)=>{
+  const item=document.createElement("div");item.className="leader-row"+(row.isMe?" is-me":"");
+  const rank=document.createElement("span");rank.className="leader-rank";rank.textContent=String(index+1).padStart(2,"0");
+  const name=document.createElement("span");name.className="leader-name";name.textContent=row.displayName+(row.isMe?" · YOU":"");
+  const score=document.createElement("strong");score.textContent=Number(row.score).toLocaleString();
+  item.append(rank,name,score);host.appendChild(item);
+ });
+}
+function renderBoards(boards){
+ renderLeaderboard("invention-board",boards?.invention||[]);
+ renderLeaderboard("cryptic-board",boards?.cryptic||[]);
+}
+function showInvention(reveal){
+ if(!reveal)return;
+ $("year-value").textContent=String(reveal.guess);
+ $("actual-year").textContent=String(reveal.answerYear);
+ $("invention-explain").textContent=reveal.explanation;
+ $("invention-source").href=reveal.sourceUrl;
+ $("invention-source").textContent="SOURCE · "+(reveal.sourceLabel||"HISTORICAL REFERENCE")+" ↗";
+ $("invention-score").textContent=Number(reveal.score).toLocaleString()+" POINTS · "+Math.abs(Number(reveal.guess)-Number(reveal.answerYear))+" YEARS OFF";
+ $("invention-result").classList.add("show");
+ $("year-slider").disabled=true;
+ $("submit-year").disabled=true;
+ $("submit-year").textContent="TODAY'S GUESS LOCKED";
+}
+function showCryptic(reveal,message){
+ if(!reveal)return;
+ state.finished=true;
+ if(state.timer)clearInterval(state.timer);
+ $("cryptic-answer").disabled=true;$("submit-cryptic").disabled=true;
+ for(let i=1;i<=3;i++)$("hint-"+i).disabled=true;
+ $("cryptic-result-label").textContent=reveal.correct?"MYSTERY SOLVED":"MYSTERY REVEALED";
+ $("cryptic-solution").textContent=reveal.answer;
+ $("cryptic-explanation").textContent=reveal.explanation;
+ $("cryptic-score").textContent=Number(reveal.score).toLocaleString()+" POINTS";
+ $("cryptic-result").classList.add("show");
+ $("cryptic-feedback").textContent=message|| (reveal.correct?"CORRECT":"TODAY'S ATTEMPT COMPLETED");
+}
+function setTimer(){
+ if(!state.startedAt)return;
+ const elapsed=Math.floor((Date.now()-state.startedAt)/1000);
+ const remaining=Math.max(0,60-elapsed);
+ $("timer").textContent="00:"+String(remaining).padStart(2,"0");
+ if(remaining<=0){
+  if(state.timer)clearInterval(state.timer);
+  state.timer=null;
+  submitCryptic(true);
+ }
+}
+function runTimer(){
+ if(state.timer||!state.startedAt||state.finished)return;
+ setTimer();
+ if(!state.finished)state.timer=setInterval(setTimer,250);
+}
+async function ensureStarted(){
+ if(state.finished)return false;
+ if(state.startedAt){runTimer();return true;}
+ if(state.startPromise)return state.startPromise;
+ state.startPromise=(async()=>{
+  try{
+   const result=await api({action:"start",gameId:"cryptic"});
+   if(result.alreadyPlayed&&result.reveal){showCryptic(result.reveal,"TODAY'S MYSTERY ALREADY COMPLETED");return false;}
+   state.startedAt=Date.parse(result.startedAt);
+   if(!Number.isFinite(state.startedAt))throw new Error("Could not start the timer. Please retry.");
+   state.data.cryptic.startedAt=result.startedAt;
+   runTimer();
+   $("cryptic-feedback").textContent="THE CLOCK IS RUNNING. YOU HAVE SIXTY SECONDS.";
+   return true;
+  }catch(error){$("cryptic-feedback").textContent=error.message;return false;}
+  finally{state.startPromise=null;}
+ })();
+ return state.startPromise;
+}
+async function submitInvention(){
+ const button=$("submit-year");button.disabled=true;button.textContent="CHECKING YOUR GUESS…";
+ try{
+  const result=await api({action:"submit",gameId:"invention",guess:Number($("year-slider").value)});
+  if(!result.reveal)throw new Error("The result was not returned.");
+  showInvention(result.reveal);renderBoards(result.leaderboards);
+ }catch(error){button.disabled=false;button.textContent="LOCK IN YEAR ↗";$("invention-sub").textContent=error.message;}
+}
+async function submitCryptic(expired=false){
+ if(state.submitting||state.finished)return;
+ state.submitting=true;$("submit-cryptic").disabled=true;
+ $("cryptic-feedback").textContent=expired?"TIME UP · REVEALING TODAY'S ANSWER…":"CHECKING YOUR ANSWER…";
+ try{
+  if(!state.startedAt){const ok=await ensureStarted();if(!ok)return;}
+  const result=await api({action:"submit",gameId:"cryptic",guess:expired?"":$("cryptic-answer").value,hintsUsed:state.hintsUsed});
+  if(!result.reveal)throw new Error("The result was not returned.");
+  showCryptic(result.reveal,expired?"TIME EXPIRED":(result.reveal.correct?"CORRECT":"NOT QUITE"));
+  renderBoards(result.leaderboards);
+ }catch(error){$("cryptic-feedback").textContent=error.message;$("submit-cryptic").disabled=false;}
+ finally{state.submitting=false;}
+}
+function revealHint(number){
+ if(state.finished||number!==state.hintsUsed+1)return;
+ ensureStarted().then(ok=>{
+  if(!ok||state.finished)return;
+  state.hintsUsed=number;
+  $("cryptic-feedback").textContent=state.data.cryptic.hints[number-1];
+  $("hint-"+number).disabled=true;
+  if(number<3)$("hint-"+(number+1)).disabled=false;
+ });
+}
+async function boot(){
+ $("today").textContent="LOADING TODAY'S CHALLENGES · UTC";
+ $("invention-question").textContent="Preparing today's invention…";
+ try{
+  const data=await api();
+  state.data=data;state.date=data.date;
+  $("today").textContent=data.date+" · UTC";
+  $("invention-date").textContent=data.date+" · UTC";
+  $("invention-question").textContent=data.invention.question;
+  $("invention-sub").textContent=data.invention.subtitle;
+  $("year-slider").min=data.invention.minimumYear;
+  $("year-slider").max=data.invention.maximumYear;
+  $("year-slider").value=1900;
+  $("year-value").textContent="1900";
+  $("year-slider").addEventListener("input",()=>$("year-value").textContent=$("year-slider").value);
+  $("submit-year").onclick=submitInvention;
+  const puzzle=data.cryptic;
+  $("clue-left").textContent=puzzle.left;$("clue-left-label").textContent=puzzle.leftLabel;
+  $("clue-right").textContent=puzzle.right;$("clue-right-label").textContent=puzzle.rightLabel;
+  $("cryptic-prompt").textContent=puzzle.prompt;
+  for(let i=1;i<=3;i++)$("hint-"+i).onclick=()=>revealHint(i);
+  $("cryptic-answer").addEventListener("focus",()=>ensureStarted());
+  $("cryptic-answer").addEventListener("input",()=>ensureStarted());
+  $("cryptic-answer").addEventListener("keydown",event=>{if(event.key==="Enter")submitCryptic(false)});
+  $("submit-cryptic").onclick=()=>submitCryptic(false);
+  renderBoards(data.leaderboards);
+  if(data.invention.attempt)showInvention(data.invention.attempt);
+  if(data.cryptic.attempt){
+   showCryptic(data.cryptic.attempt,data.cryptic.attempt.correct?"TODAY'S MYSTERY SOLVED":"TODAY'S MYSTERY COMPLETED");
+  }else if(data.cryptic.startedAt){
+   state.startedAt=Date.parse(data.cryptic.startedAt);
+   if(Date.now()-state.startedAt>=60000){$("timer").textContent="00:00";submitCryptic(true);}
+   else{ $("cryptic-feedback").textContent="YOUR TIMER IS STILL RUNNING FROM YOUR EARLIER VISIT.";runTimer(); }
+  }
+ }catch(error){
+  $("today").textContent="CHALLENGE UNAVAILABLE";
+  $("invention-question").textContent="Today's games could not be loaded.";
+  $("invention-sub").textContent=error.message;
+  $("submit-year").disabled=true;$("submit-cryptic").disabled=true;
+ }
+}
+boot();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
 </script>
 </body></html>
