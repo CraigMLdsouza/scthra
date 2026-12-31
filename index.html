@@ -603,6 +603,14 @@
       color: var(--ink);
     }
 
+    .cloud-profile { margin: 10px 0 22px; }
+    .cloud-profile label { display:block; margin-bottom:8px; color:var(--ink-dim); font:9px var(--font-mono); letter-spacing:.14em; }
+    .cloud-profile-edit { display:flex; gap:7px; }
+    .cloud-profile-edit input { min-width:0; flex:1; border:1px solid var(--hairline); border-radius:8px; background:rgba(255,255,255,.035); color:var(--ink); padding:10px; font:12px var(--font-sans); outline:none; }
+    .cloud-profile-edit input:focus { border-color:var(--accent); }
+    .cloud-profile-edit button { border:1px solid var(--accent-mid); border-radius:8px; color:var(--accent); background:var(--accent-soft); padding:0 13px; font:9px var(--font-mono); letter-spacing:.1em; }
+    #cloud-profile-status { color:var(--ink-dim); font:9px var(--font-mono); letter-spacing:.1em; margin-top:7px; line-height:1.5; }
+
     /* 3-Way Directional Swipe-Right Action Rail */
     #source-edge-glow {
       position: fixed;
@@ -1141,6 +1149,12 @@
       <span>SOURCES</span>
     </div>
     <div id="source-chips" class="chip-row" style="margin-bottom: 24px;"></div>
+    <div class="drawer-title" style="margin-top: 12px;"><span>YOUR CLOUD PROFILE</span></div>
+    <div class="cloud-profile">
+      <label for="cloud-player-name">PUBLIC DISPLAY NAME</label>
+      <div class="cloud-profile-edit"><input id="cloud-player-name" maxlength="24" minlength="2" placeholder="Choose a name"><button type="button" id="cloud-save-name">SAVE</button></div>
+      <div id="cloud-profile-status" role="status">SYNCING YOUR PERSONAL ARCHIVE…</div>
+    </div>
     <div class="drawer-title" style="margin-top: 12px;">
       <span>RESONATED ARCHIVE</span>
     </div>
@@ -2843,10 +2857,120 @@
           weights: this.weights,
           interactions: this.interactions,
           disabled: [...this.disabled],
-          saved: this.savedReels.slice(0, 50).map(r => ({ id: r.id, domain: r.domain, title: r.title, sourceUrl: r.sourceUrl }))
+          saved: this.savedReels.slice(0, 50).map(r => ({ id: r.id, domain: r.domain, title: r.title, sourceUrl: r.sourceUrl, accent: r.accent }))
         }));
       } catch {}
     };
+
+    /* =========================================================================
+       CLOUD PROFILE & CROSS-DEVICE PERSONAL ARCHIVE
+       ========================================================================= */
+    const CloudSync = {
+      idKey: 'SCTHRA_player_id',
+      nameKey: 'SCTHRA_player_name',
+      playerId: null,
+      displayName: '',
+      ready: false,
+      preferenceTimer: null,
+      async request(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+          signal: AbortSignal.timeout(10000)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Cloud sync failed');
+        return data;
+      },
+      async init() {
+        try {
+          this.playerId = localStorage.getItem(this.idKey) || crypto.randomUUID();
+          localStorage.setItem(this.idKey, this.playerId);
+          this.displayName = localStorage.getItem(this.nameKey) || ('Explorer ' + this.playerId.slice(0, 4).toUpperCase());
+          let remote = await this.request('/api/profile?playerId=' + encodeURIComponent(this.playerId));
+          if (!remote.profile) {
+            remote = await this.request('/api/profile', { method: 'POST', body: JSON.stringify({ playerId: this.playerId, action: 'profile', displayName: this.displayName }) });
+          } else {
+            this.displayName = remote.profile.display_name;
+            localStorage.setItem(this.nameKey, this.displayName);
+          }
+          const localPrefs = Boolean(localStorage.getItem(Recommender.KEY));
+          if (!localPrefs && remote.preferences) {
+            Object.assign(Recommender.weights, remote.preferences.weights || {});
+            Recommender.disabled = new Set(remote.preferences.disabled || []);
+          }
+          const remoteSaved = (remote.saved || []).map(item => ({
+            id: item.item_id, title: item.title, sourceUrl: item.source_url, domain: item.domain, accent: item.accent || '#e2b857'
+          }));
+          const merged = new Map();
+          [...remoteSaved, ...Recommender.savedReels].forEach(item => { if (item && item.id && safeUrl(item.sourceUrl)) merged.set(item.id, item); });
+          Recommender.savedReels = [...merged.values()].slice(0, 200);
+          Recommender.likedSet = new Set(Recommender.savedReels.map(item => item.id));
+          Recommender.save();
+          if (localPrefs) this.syncPreferences(Recommender);
+          for (const item of Recommender.savedReels.slice(0, 50)) this.saveItem(item);
+          this.ready = true;
+          const input = document.getElementById('cloud-player-name');
+          const status = document.getElementById('cloud-profile-status');
+          if (input) input.value = this.displayName;
+          if (status) status.textContent = 'CLOUD SYNC ACTIVE · SAVES AND PREFERENCES FOLLOW THIS PROFILE';
+          if (document.getElementById('affinity-drawer')?.classList.contains('open')) Recommender.renderDrawer();
+        } catch (error) {
+          const status = document.getElementById('cloud-profile-status');
+          if (status) status.textContent = 'OFFLINE MODE · LOCAL SAVES ARE STILL AVAILABLE';
+          console.warn('SCTHRA cloud sync unavailable:', error.message);
+        }
+      },
+      async setName(value) {
+        const name = String(value || '').trim().replace(/[<>\u0000-\u001f]/g, '').slice(0, 24);
+        const status = document.getElementById('cloud-profile-status');
+        if (name.length < 2) { if (status) status.textContent = 'USE 2–24 CHARACTERS'; return; }
+        try {
+          await this.request('/api/profile', { method: 'POST', body: JSON.stringify({ playerId: this.playerId, action: 'profile', displayName: name }) });
+          this.displayName = name;
+          localStorage.setItem(this.nameKey, name);
+          if (status) status.textContent = 'PROFILE SAVED · ' + name.toUpperCase();
+        } catch (error) { if (status) status.textContent = error.message; }
+      },
+      syncPreferences(recommender) {
+        if (!this.playerId) return;
+        clearTimeout(this.preferenceTimer);
+        this.preferenceTimer = setTimeout(async () => {
+          try {
+            await this.request('/api/profile', { method: 'POST', body: JSON.stringify({
+              playerId: this.playerId, action: 'preferences',
+              preferences: { weights: recommender.weights, disabled: [...recommender.disabled] }
+            }) });
+          } catch (error) { console.warn('SCTHRA preferences not synced:', error.message); }
+        }, 900);
+      },
+      async saveItem(item) {
+        if (!this.playerId || !item?.id || !safeUrl(item.sourceUrl)) return;
+        try {
+          await this.request('/api/profile', { method: 'POST', body: JSON.stringify({
+            playerId: this.playerId, action: 'save', item: {
+              id: item.id, title: item.title, sourceUrl: item.sourceUrl,
+              domain: item.domain, accent: item.accent
+            }
+          }) });
+        } catch (error) { console.warn('SCTHRA saved item not synced:', error.message); }
+      },
+      async removeItem(itemId) {
+        if (!this.playerId || !itemId) return;
+        try { await this.request('/api/profile', { method: 'POST', body: JSON.stringify({ playerId: this.playerId, action: 'unsave', itemId }) }); }
+        catch (error) { console.warn('SCTHRA removal not synced:', error.message); }
+      },
+      toggleSaved(item, saved) { if (saved) this.saveItem(item); else this.removeItem(item.id); }
+    };
+
+    const localRecommenderSave = Recommender.save.bind(Recommender);
+    Recommender.save = function () {
+      localRecommenderSave();
+      CloudSync.syncPreferences(this);
+    };
+    document.getElementById('cloud-save-name')?.addEventListener('click', () => {
+      CloudSync.setName(document.getElementById('cloud-player-name')?.value);
+    });
 
     /* =========================================================================
        7. STREAM CONTROLLER & STAGGERED LINE-BY-LINE RENDERING
@@ -3492,6 +3616,7 @@
         Recommender.savedReels.unshift(reel);
         Recommender.rewardDomain(reel.domain, 0.35);
       }
+      CloudSync.toggleSaved(reel, Recommender.likedSet.has(reel.id));
       syncLikeHUD();
     }
 
@@ -3917,6 +4042,7 @@
     (async function boot() {
       SeenRegistry.init();
       Recommender.load();
+      CloudSync.init();
       requestAnimationFrame(animate);
       await harvestNextWave();
       if (!State.reels.length) showEmptyState();
