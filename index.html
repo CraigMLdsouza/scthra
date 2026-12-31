@@ -2975,9 +2975,15 @@
           else { this.displayName=remote.profile.display_name; localStorage.setItem(this.nameKey,this.displayName); }
           const localPrefs=Boolean(localStorage.getItem(Recommender.KEY));
           if(!localPrefs&&remote.preferences){
-            Object.assign(Recommender.weights,remote.preferences.weights||{});
-            Object.assign(Recommender.arms,remote.preferences.arms||{});
-            Recommender.disabled=new Set(remote.preferences.disabled||[]);
+            for(const [domain,value] of Object.entries(remote.preferences.weights||{})){
+              if(domain in Recommender.weights && Number.isFinite(value)) Recommender.weights[domain]=Math.max(0.15,Math.min(3.2,value));
+            }
+            for(const [domain,arm] of Object.entries(remote.preferences.arms||{})){
+              if(domain in Recommender.weights && Number.isFinite(arm?.alpha) && Number.isFinite(arm?.beta) && arm.alpha>0 && arm.beta>0){
+                Recommender.arms[domain]={alpha:Math.min(100,arm.alpha),beta:Math.min(100,arm.beta)};
+              }
+            }
+            Recommender.disabled=new Set((remote.preferences.disabled||[]).filter(domain=>domain in Recommender.weights));
           }
           const remoteSaved=(remote.saved||[]).map(item=>({id:item.item_id,title:item.title,sourceUrl:item.source_url,domain:item.domain,accent:item.accent||'#e2b857'}));
           const merged=new Map();
