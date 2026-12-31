@@ -249,7 +249,7 @@ function safeWikipediaPage(page) {
   }
 }
 
-async function buildOpenBookChallenge(dateKey) {
+async function buildHistoryChallenge(dateKey) {
   const parts = dateKey.split("-");
   const month = parts[1], day = parts[2];
   const sources = [
@@ -289,33 +289,18 @@ async function buildOpenBookChallenge(dateKey) {
       all.findIndex(other => other.year === event.year && other.text === event.text) === index
     );
 
-  if (pool.length < 3) {
-    throw new Error("The history feed did not provide enough usable entries for today's research trail.");
-  }
-
   const candidates = pool.filter(event =>
     !/\b(genocide|massacre|terrorist|terrorism|suicide bombing|school shooting|mass shooting|bomb(?:ing|ed)?|assassinat(?:ion|ed)|murder(?:ed)?|killed|injured|hostage|airstrike|invasion|warfare|battle|coup|riot|attack|shooting|slaughter|casualt(?:y|ies)|execution|executed)\b/i.test(event.text)
   );
-  if (candidates.length < 3) {
-    throw new Error("Today's history feed did not contain three suitable research readings. Please retry later.");
+  if (!candidates.length) {
+    throw new Error("Today's history feed did not contain a suitable milestone. Please retry later.");
   }
-  const random = seededRandom(dateKey + ":scthra:open-book");
-  const selected = shuffle(candidates, random).slice(0, 3);
-  const monthDayUrl = "https://en.wikipedia.org/wiki/" +
-    encodeURIComponent(new Date(dateKey + "T00:00:00Z").toLocaleDateString("en-US", {
-      timeZone: "UTC", month: "long", day: "numeric"
-    }).replace(/ /g, "_"));
 
-  const researchEvents = selected.map((event, index) => ({
-    id: index + 1,
-    year: event.year,
-    text: event.text.slice(0, 520),
-    pages: event.pages.length ? event.pages : [{ title: "This day in history", url: monthDayUrl, description: "", extract: "" }]
-  }));
-
+  const random = seededRandom(dateKey + ":scthra:when-was-it");
   const inventionTerms = /\b(invent|invention|invented|patent|first flight|first powered|discovered|demonstrated|launched|opened|published|prototype|telephone|computer|engine|radio|laser|microprocessor)\b/i;
-  const yearEvent = shuffle(candidates.filter(event => inventionTerms.test(event.text)), random)[0] || selected[0];
-  const yearSource = yearEvent.pages[0] || { title: "This day in history", url: monthDayUrl };
+  const preferred = candidates.filter(event => inventionTerms.test(event.text));
+  const yearEvent = shuffle(preferred.length ? preferred : candidates, random)[0];
+  const yearSource = yearEvent.pages[0];
 
   return {
     date: dateKey,
@@ -325,22 +310,9 @@ async function buildOpenBookChallenge(dateKey) {
       sourceTitle: yearSource.title,
       sourceUrl: yearSource.url,
       sourceLabel: "Wikipedia · On this day"
-    },
-    openBook: {
-      title: "Open Book",
-      subtitle: "Three moments from this date in history. Open the readings, follow the connections and build your own interpretation.",
-      theme: "A day in history · " + month + "/" + day,
-      events: researchEvents,
-      prompts: [
-        "Read all three moments. Identify one person, place, invention, institution or idea that shaped each story.",
-        "Find a meaningful connection between at least two stories. It could be a shared idea, a cause-and-effect relationship or a revealing contrast.",
-        "Write a short synthesis explaining what connects the stories and why that connection matters. Support it with details from at least two readings."
-      ],
-      sourceLabel: "Wikimedia On this day feed · Wikipedia content under CC BY-SA 4.0"
     }
   };
 }
-
 async function getDailyContent(sql, dateKey, gameId, builder) {
   let rows = await sql.query(
     "SELECT status, payload, updated_at FROM daily_game_content " +
@@ -484,24 +456,6 @@ function revealFlags(row, challenge) {
     })
   };
 }
-function revealOpenBook(row) {
-  const data = parseJson(row.guess) || {};
-  return {
-    reflection: String(data.reflection || ""),
-    sources: Array.isArray(data.sources) ? data.sources : [],
-    score: Number(row.score),
-    submittedAt: row.created_at || null
-  };
-}
-async function completedResearchCount(sql, dateKey) {
-  const rows = await sql.query(
-    "SELECT COUNT(*)::int AS total FROM daily_game_scores " +
-    "WHERE game_id = 'open_book' AND challenge_date = $1 AND score > 0",
-    [dateKey]
-  );
-  return Number(rows[0]?.total || 0);
-}
-
 function unavailablePayload(error, label) {
   const retryAfterSeconds = Number(error?.retryAfterSeconds || 0);
   const message = retryAfterSeconds > 0
@@ -559,7 +513,7 @@ export default async function handler(req, res) {
         ? getDailyContent(sql, dateKey, "flag", () => buildFlagChallenge(sql, dateKey))
         : Promise.resolve(null),
       needsHistory
-        ? getDailyContent(sql, dateKey, "open_book", () => buildOpenBookChallenge(dateKey))
+        ? getDailyContent(sql, dateKey, "open_book", () => buildHistoryChallenge(dateKey))
         : Promise.resolve(null),
       sql.query(
         "SELECT game_id, guess, score, correct, hints_used, elapsed_seconds, created_at " +
