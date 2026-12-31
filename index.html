@@ -1169,6 +1169,9 @@
       <div id="cloud-profile-status" role="status">SYNCING YOUR PERSONAL ARCHIVE…</div>
     </div>
     <div class="drawer-title" style="margin-top: 18px;"><span>KNOWLEDGE COMMUNITY</span></div>
+    <a class="community-nav-link" href="/profile.html">YOUR MEMBER PROFILE ↗</a>
+    <a class="community-nav-link" href="/apply-moderator.html">APPLY TO MODERATE SCTHRA ↗</a>
+    <a class="community-nav-link" href="/moderator-portal.html">MODERATOR PORTAL ↗</a>
     <a class="community-nav-link" href="/contribute.html">＋ PUBLISH A KNOWLEDGE CARD</a>
     <a class="community-nav-link" href="/contribute.html#submissions">YOUR SUBMISSIONS & REVIEW STATUS</a>
     <a class="community-nav-link" href="/community-guidelines.html">COMMUNITY STANDARDS & EDITORIAL POLICY</a>
@@ -4093,13 +4096,13 @@
             title: row.title,
             subtitle: row.summary,
             bodyText,
-            hasPhoto: false
+            hasPhoto: Boolean(row.image_url)
           });
           const reel = LiveWebIngestor.composeReel({
             id, domain: row.category, typo:'typo-editorial', accent:styles[row.category] || '#e2b857',
-            sourceUrl:sources[0].url, title:row.title, verifiedPhoto:null, beatsRaw
+            sourceUrl:sources[0].url, title:row.title, verifiedPhoto:row.image_url || null, beatsRaw
           });
-          reel.communityCard = { id:row.id, category:row.category, authorName:row.author_name, sources };
+          reel.communityCard = { id:row.id, category:row.category, authorName:row.author_name, authorUsername:row.author_username, authorAvatar:row.author_avatar, sources, imageUrl:row.image_url };
           if (reel.beats.length && Quality.worthy(reel)) reels.push(reel);
         }
         Recommender.rankBatch(reels).forEach(reel => {
