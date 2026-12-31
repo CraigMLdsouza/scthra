@@ -157,8 +157,8 @@ async function submitInvention(){
 }
 async function submitCryptic(expired=false){
  if(state.submitting||state.finished)return;
- if(!expired&&!state.startedAt&&!$("cryptic-answer").value.trim()){
-  $("cryptic-feedback").textContent="TYPE AN ANSWER OR REVEAL A HINT TO START YOUR MINUTE.";
+ if(!expired&&!$("cryptic-answer").value.trim()){
+  $("cryptic-feedback").textContent="TYPE AN ANSWER BEFORE SUBMITTING.";
   return;
  }
  state.submitting=true;$("submit-cryptic").disabled=true;
