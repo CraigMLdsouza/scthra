@@ -69,5 +69,6 @@ CREATE TABLE IF NOT EXISTS daily_game_sessions (
   game_id VARCHAR(16) NOT NULL CHECK (game_id = 'cryptic'),
   challenge_date DATE NOT NULL,
   started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  hints_used SMALLINT NOT NULL DEFAULT 0 CHECK (hints_used BETWEEN 0 AND 3),
   PRIMARY KEY (player_id, game_id, challenge_date)
 );
