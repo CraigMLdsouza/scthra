@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080807">
+<title>Name the Flag · SCTHRA</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/editorial.css">
+<style>
+:root{--bg:#080807;--panel:#11100e;--ink:#eee9df;--muted:#aaa295;--dim:#746d62;--line:rgba(215,187,137,.18);--gold:#d3b27a;--green:#99b99c;--red:#d09287}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,rgba(211,178,122,.1),transparent 38rem),var(--bg);color:var(--ink)}
+body.auth-pending{visibility:hidden}
+.top{min-height:66px;padding:0 clamp(16px,5vw,64px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(8,8,7,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand{font:500 12px var(--site-mono);letter-spacing:.25em;text-decoration:none;color:var(--ink)}
+.back{font:10px var(--site-mono);letter-spacing:.08em;color:var(--muted);text-decoration:none}
+.shell{width:min(980px,calc(100% - 34px));margin:auto;padding:clamp(30px,5vw,58px) 0 90px}
+.eyebrow{font:9px var(--site-mono);letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+h1{font:clamp(44px,7vw,72px)/.96 var(--site-serif);font-weight:400;letter-spacing:-.03em;margin:12px 0}
+.intro{font-size:13px;color:var(--muted);line-height:1.75;max-width:600px;margin:0}
+.date-line{font:9px var(--site-mono);letter-spacing:.12em;color:var(--dim);margin:22px 0 24px}
+.panel{padding:clamp(20px,4vw,34px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#14120f,#0c0b09)}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.pill{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border:1px solid rgba(211,178,122,.38);border-radius:99px;color:var(--gold);font:8px var(--site-mono);letter-spacing:.12em;text-transform:uppercase}
+.instructions{font:clamp(26px,4.5vw,40px)/1.12 var(--site-serif);font-weight:400;margin:0 0 8px}
+.sub{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+.flag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:23px}
+.flag-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:#0b0a09}
+.flag-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim);font:8px var(--site-mono);letter-spacing:.12em}
+.flag-wrap{height:128px;margin:12px 0;display:grid;place-items:center;padding:13px;border:1px solid rgba(215,187,137,.1);border-radius:9px;background:linear-gradient(145deg,#15130f,#090909)}
+.flag-img{display:block;max-width:100%;max-height:102px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 5px 12px #0008)}
+.flag-fallback{color:var(--dim);font:9px var(--site-mono);letter-spacing:.1em}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.option{min-width:0;min-height:43px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#11100e;color:var(--muted);font-size:11px;text-align:left;line-height:1.35;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.option:hover:not(:disabled){border-color:rgba(211,178,122,.55);color:var(--ink)}
+.option.selected{border-color:var(--gold);background:rgba(211,178,122,.1);color:var(--ink)}
+.option.correct{border-color:#59755d;background:#131e16;color:#c4d8c6}
+.option.incorrect{border-color:#89584e;background:#211411;color:#e6b9b0}
+.option:disabled{cursor:default;opacity:1}
+.progress{margin-top:18px;color:var(--muted);font:9px var(--site-mono);letter-spacing:.12em}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:21px;padding:0 22px;border:1px solid var(--gold);border-radius:999px;background:var(--gold);color:#17130c;font:500 10px var(--site-mono);letter-spacing:.12em;cursor:pointer}
+.action:disabled{opacity:.42;cursor:not-allowed}
+.status{min-height:22px;margin-top:13px;color:var(--muted);font:9px/1.6 var(--site-mono)}
+.result{display:none;margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}
+.result.show{display:block}
+.score{font:54px var(--site-serif);color:var(--gold);margin:5px 0}
+.result p{max-width:680px;color:var(--muted);font-size:12px;line-height:1.7}
+.board{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.board-head{display:flex;justify-content:space-between;gap:12px;color:var(--gold);font:8px var(--site-mono);letter-spacing:.14em;margin-bottom:8px}
+.row{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:11px 3px;border-top:1px solid rgba(215,187,137,.1);font-size:11px}
+.row .rank{color:var(--dim);font:9px var(--site-mono)}.row .name{color:var(--muted)}.row.me .name,.row.me strong{color:var(--gold)}.row strong{font:11px var(--site-mono)}
+.empty{padding:12px 0;color:var(--dim);font-size:11px}
+.footnote{margin-top:20px;color:var(--dim);font:8px/1.7 var(--site-mono);letter-spacing:.06em}
+@media(max-width:660px){.top{min-height:60px}.shell{width:calc(100% - 28px)}.panel{padding:20px 15px}.flag-grid{grid-template-columns:1fr}.flag-wrap{height:138px}.action{width:100%}}
+</style>
+</head>
+<body class="auth-pending">
+<header class="top">
+  <a class="brand" href="/">SCTHRA</a>
+  <a class="back" href="/games.html">← ALL GAMES</a>
+</header>
+<main class="shell">
+  <div class="eyebrow">02 / GEOGRAPHY</div>
+  <h1>Name the Flag</h1>
+  <p class="intro">Five flags from around the world. Pick the country you think each one belongs to.</p>
+  <div class="date-line" id="date">LOADING TODAY'S CHALLENGE · UTC</div>
+  <section class="panel" aria-live="polite">
+    <div class="panel-top"><span class="pill" id="difficulty">FIVE FLAGS · DAILY</span><span class="pill">200 POINTS EACH</span></div>
+    <h2 class="instructions">How well do you know the world?</h2>
+    <p class="sub" id="instructions">Choose one answer for each flag. You can submit once per day.</p>
+    <div class="progress" id="progress">0 / 5 ANSWERED</div>
+    <div class="flag-grid" id="flag-grid"></div>
+    <button class="action" id="submit" disabled>SUBMIT FIVE ANSWERS ↗</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="result" id="result">
+      <div class="pill">YOUR RESULT</div>
+      <div class="score" id="score">0 / 1,000</div>
+      <p id="result-copy"></p>
+    </div>
+    <section class="board">
+      <div class="board-head"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div>
+      <div id="leaderboard"><div class="empty">Loading scores…</div></div>
+    </section>
+  </section>
+  <p class="footnote">COUNTRY NAMES COME FROM AN OPEN COUNTRY DATASET. FLAG IMAGES ARE SERVED FROM A PUBLIC FLAG CDN.</p>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
+const $=id=>document.getElementById(id);
+let session=null, challenge=null, selected=[], locked=false;
+function friendlyError(data,response){
+  const seconds=Number(response.headers.get("retry-after")||data.retryAfterSeconds||0);
+  const base=data.error||"The challenge is temporarily unavailable.";
+  return seconds>0&&!/retry in|retry after/i.test(base)?base+" Retry in about "+seconds.toLocaleString()+" seconds.":base;
+}
+async function request(payload){
+  const response=await fetch("/api/daily-games?game=flag",{
+    method:payload?"POST":"GET",
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+    ...(payload?{body:JSON.stringify(payload)}:{}),
+    signal:AbortSignal.timeout(15000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(friendlyError(data,response));
+  return data;
+}
+function renderBoard(rows){
+  const host=$("leaderboard");host.replaceChildren();
+  if(!rows?.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No scores yet today. Be the first to play.";host.append(empty);return;}
+  rows.forEach((row,index)=>{
+    const line=document.createElement("div");line.className="row"+(row.isMe?" me":"");
+    const rank=document.createElement("span");rank.className="rank";rank.textContent=String(index+1).padStart(2,"0");
+    const name=document.createElement("span");name.className="name";name.textContent=String(row.displayName||"Explorer")+(row.isMe?" · YOU":"");
+    const score=document.createElement("strong");score.textContent=Number(row.score||0).toLocaleString();
+    line.append(rank,name,score);host.append(line);
+  });
+}
+function renderResult(reveal){
+  locked=true;selected=challenge.items.map((item,index)=>reveal.results[index]?.correct?item.answerCode:"");
+  $("score").textContent=Number(reveal.score||0).toLocaleString()+" / 1,000";
+  $("result-copy").textContent=reveal.correctCount+" of "+reveal.total+" flags correct. Come back tomorrow for a fresh set.";
+  $("result").classList.add("show");
+  $("submit").disabled=true;$("submit").textContent="TODAY'S ROUND COMPLETE";
+  $("status").textContent="YOUR SCORE IS SAVED.";
+  renderItems(reveal.results);
+}
+function renderItems(results=null){
+  const host=$("flag-grid");host.replaceChildren();
+  challenge.items.forEach((item,index)=>{
+    const card=document.createElement("article");card.className="flag-card";
+    const top=document.createElement("div");top.className="flag-top";
+    const label=document.createElement("span");label.textContent="FLAG "+String(index+1).padStart(2,"0");
+    const pts=document.createElement("span");pts.textContent="200 PTS";top.append(label,pts);
+    const wrap=document.createElement("div");wrap.className="flag-wrap";
+    const image=document.createElement("img");image.className="flag-img";image.src=item.flagUrl;image.alt="Flag "+String(index+1);image.loading="lazy";image.decoding="async";
+    const fallback=document.createElement("span");fallback.className="flag-fallback";fallback.textContent="FLAG IMAGE UNAVAILABLE";fallback.hidden=true;
+    image.addEventListener("error",()=>{image.hidden=true;fallback.hidden=false;});
+    wrap.append(image,fallback);
+    const options=document.createElement("div");options.className="options";
+    item.options.forEach(option=>{
+      const button=document.createElement("button");button.type="button";button.className="option";
+      button.textContent=option.name;button.setAttribute("aria-pressed",String(selected[index]===option.code));
+      if(results){
+        button.disabled=true;
+        const correct=option.code===item.answerCode;
+        if(correct)button.classList.add("correct");
+        else if(selected[index]===option.code)button.classList.add("incorrect");
+      }else{
+        button.disabled=locked;
+        if(selected[index]===option.code)button.classList.add("selected");
+        button.addEventListener("click",()=>{
+          if(locked)return;
+          selected[index]=option.code;
+          renderItems();
+          updateProgress();
+        });
+      }
+      options.append(button);
+    });
+    card.append(top,wrap,options);host.append(card);
+    if(results){
+      const resultLine=document.createElement("p");resultLine.className="sub";
+      const r=results[index];resultLine.textContent=r.correct?"Correct · "+r.answerName:"Answer · "+r.answerName;
+      resultLine.style.marginTop="10px";resultLine.style.color=r.correct?"var(--green)":"var(--red)";card.append(resultLine);
+    }
+  });
+}
+function updateProgress(){
+  const count=selected.filter(Boolean).length;
+  $("progress").textContent=count+" / 5 ANSWERED";
+  $("submit").disabled=locked||count!==5;
+}
+async function boot(){
+  try{
+    const auth=await supabase.auth.getSession();session=auth.data.session;
+    if(!session){location.replace("/signin.html?next="+encodeURIComponent("/name-the-flag.html"));return;}
+    document.body.classList.remove("auth-pending");
+    const data=await request();challenge=data.flag;
+    $("date").textContent=data.date+" · UTC";
+    if(challenge.unavailable||!challenge.items?.length){
+      $("instructions").textContent=challenge.error||"Today's flag challenge is temporarily unavailable.";
+      $("submit").disabled=true;renderBoard([]);return;
+    }
+    $("difficulty").textContent="FIVE FLAGS · "+(challenge.difficultyLabel||"DAILY").toUpperCase();
+    $("instructions").textContent=challenge.instructions||"Choose one country for each flag. Each correct answer is worth 200 points.";
+    selected=new Array(challenge.items.length).fill("");
+    renderBoard(data.leaderboards?.flag||[]);
+    if(challenge.attempt){renderResult(challenge.attempt);return;}
+    renderItems();updateProgress();
+  }catch(error){document.body.classList.remove("auth-pending");$("instructions").textContent=error.message;$("submit").disabled=true;$("status").textContent="RETURN AND TRY AGAIN.";}
+}
+$("submit").addEventListener("click",async()=>{
+  if(locked||selected.some(value=>!value))return;
+  const button=$("submit");button.disabled=true;button.textContent="CHECKING YOUR ANSWERS…";
+  try{
+    const data=await request({action:"submit",gameId:"flag",answers:selected});
+    if(!data.reveal)throw new Error("Your result was not returned.");
+    renderResult(data.reveal);renderBoard(data.leaderboards?.flag||[]);
+  }catch(error){button.disabled=false;button.textContent="SUBMIT FIVE ANSWERS ↗";$("status").textContent=error.message;}
+});
+await boot();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script>
+</body>
+</html>
