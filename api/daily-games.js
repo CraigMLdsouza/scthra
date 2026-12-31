@@ -526,7 +526,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const user = await requireUser(req);
+    const user = await requireUser(req, res);
     if (!user) return authRequired(res);
 
     const body = req.method === "POST" ? (req.body || {}) : null;
