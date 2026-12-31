@@ -2,225 +2,407 @@ import { neon } from "@neondatabase/serverless";
 import { requireUser, authRequired } from "../lib/auth.js";
 import { utcDateKey } from "../lib/challenge.js";
 
-const inventions = [
-  {
-    id: "daguerreotype",
-    title: "The daguerreotype",
-    year: 1839,
-    question: "In what year was Daguerre's photographic process publicly announced?",
-    subtitle: "Use the year the daguerreotype was announced in France; earlier photographic experiments came before it.",
-    explanation: "Louis Daguerre's daguerreotype process was announced in France in 1839. The process fixed an image on a polished, light-sensitive silver-coated plate. This question counts the public announcement milestone.",
-    sourceUrl: "https://www.rct.uk/group/381/content/explore/themes/photographic-technologies/daguerreotype",
-    sourceLabel: "Royal Collection Trust"
-  },
-  {
-    id: "telephone",
-    title: "The telephone",
-    year: 1876,
-    question: "In what year did the telephone reach its first defining patent milestone?",
-    subtitle: "Count Alexander Graham Bell's first telephone patent—not the later spread of telephone networks.",
-    explanation: "Alexander Graham Bell received the first telephone patent on 7 March 1876. Three days later, he and Thomas Watson made the first successfully transmitted telephone message. SCTHRA uses the patent year as the answer.",
-    sourceUrl: "https://www.si.edu/collections/snapshot/alexander-graham-bells-large-box-telephone",
-    sourceLabel: "Smithsonian"
-  },
-  {
-    id: "automobile",
-    title: "The first practical petrol automobile",
-    year: 1886,
-    question: "In what year did Carl Benz patent his pioneering petrol-powered motor car?",
-    subtitle: "Use the patent year for the first practical automobile with an internal-combustion engine.",
-    explanation: "Carl Benz filed the patent for his gas-engine vehicle on 29 January 1886. The Benz Patent-Motorwagen is widely treated as the first practical automobile powered by an internal-combustion engine.",
-    sourceUrl: "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html",
-    sourceLabel: "Mercedes-Benz Group"
-  },
-  {
-    id: "world-wide-web",
-    title: "The World Wide Web",
-    year: 1989,
-    question: "In what year was the idea for the World Wide Web proposed at CERN?",
-    subtitle: "Count Tim Berners-Lee's first proposal, not the later launch of the first website or the public release of the software.",
-    explanation: "Tim Berners-Lee proposed the World Wide Web at CERN in 1989 as a way to share information across research institutions. The first browser and server followed in 1990; the software entered the public domain in 1993.",
-    sourceUrl: "https://home.cern/science/computing/the-birth-of-the-web",
-    sourceLabel: "CERN"
-  },
-  {
-    id: "integrated-circuit",
-    title: "The integrated circuit",
-    year: 1958,
-    question: "In what year was the first integrated circuit demonstrated?",
-    subtitle: "Think of the early semiconductor circuit that helped make modern electronics possible.",
-    explanation: "In 1958, Texas Instruments engineer Jack Kilby demonstrated an integrated circuit, combining multiple circuit elements on a single piece of semiconductor material.",
-    sourceUrl: "https://www.si.edu/object/jack-kilbys-integrated-circuit%3Anmah_689592",
-    sourceLabel: "Smithsonian"
-  },
-  {
-    id: "phonograph",
-    title: "The phonograph",
-    year: 1877,
-    question: "In what year did Edison invent the first machine that could record and play back sound?",
-    subtitle: "Use the year of Edison's first working phonograph, not later improvements to recorded sound.",
-    explanation: "In 1877, Thomas Edison invented the phonograph, the first device able to record sound and play it back. Earlier devices could trace sound waves, but could not reproduce them as sound.",
-    sourceUrl: "https://www.si.edu/object/nmah_855475",
-    sourceLabel: "Smithsonian"
-  },
-  {
-    id: "airplane",
-    title: "The first successful powered airplane",
-    year: 1903,
-    question: "In what year did the Wright brothers make the first successful powered airplane flights?",
-    subtitle: "Count the first successful powered, controlled flights at Kitty Hawk.",
-    explanation: "Wilbur and Orville Wright's first powered aircraft flew at Kitty Hawk on 17 December 1903. Their work established the first successful powered, heavier-than-air flight.",
-    sourceUrl: "https://www.si.edu/collections/snapshot/wright-brothers-flight",
-    sourceLabel: "Smithsonian National Air and Space Museum"
-  },
-  {
-    id: "transistor",
-    title: "The point-contact transistor",
-    year: 1947,
-    question: "In what year did Bardeen and Brattain achieve the first successful transistor action?",
-    subtitle: "Use the Bell Labs laboratory breakthrough, not the public announcement the following year.",
-    explanation: "On 16 December 1947, John Bardeen and Walter Brattain achieved transistor action in a germanium point-contact device at Bell Labs. The transistor was publicly announced in 1948.",
-    sourceUrl: "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/",
-    sourceLabel: "Computer History Museum"
-  },
-  {
-    id: "laser",
-    title: "The first operating laser",
-    year: 1960,
-    question: "In what year did Theodore Maiman build the first operating laser?",
-    subtitle: "Count the first working ruby laser at Hughes Research Laboratories.",
-    explanation: "In May 1960, Theodore Maiman and Irnee D'Haenens built an operating ruby laser at Hughes Aircraft Company. The Smithsonian identifies the apparatus as possibly the first laser.",
-    sourceUrl: "https://www.americanhistory.si.edu/collections/object/nmah_712855",
-    sourceLabel: "Smithsonian National Museum of American History"
-  },
-  {
-    id: "microprocessor",
-    title: "The Intel 4004 microprocessor",
-    year: 1971,
-    question: "In what year was Intel's 4004 microprocessor released?",
-    subtitle: "Use the release year of the first general-purpose microprocessor.",
-    explanation: "Intel released the 4004 in 1971. It grew out of a calculator-chip project and became the first general-purpose microprocessor.",
-    sourceUrl: "https://www.intel.com/content/www/us/en/history/virtual-vault/articles/the-intel-4004.html",
-    sourceLabel: "Intel"
-  }
-];
-
-const puzzles = [
-  {
-    id: "clock",
-    left: "C",
-    leftLabel: "100 IN ROMAN NUMERALS",
-    right: "🔒",
-    rightLabel: "LOCK · TO SECURE",
-    prompt: "Timepiece: a century secures it (5)",
-    answer: "CLOCK",
-    hints: ["The wordplay is C + a four-letter word meaning “secure”.", "C is 100 in Roman numerals; the second part is LOCK.", "C + LOCK gives CLOCK. The definition is “timepiece”."],
-    explanation: "C is 100 in Roman numerals. LOCK means to secure. Put them together: C + LOCK = CLOCK, a timepiece."
-  },
-  {
-    id: "keyboard",
-    left: "🔑",
-    leftLabel: "KEY · IMPORTANT",
-    right: "🪵",
-    rightLabel: "BOARD · PLANK",
-    prompt: "Input device: an important plank (8)",
-    answer: "KEYBOARD",
-    hints: ["The clue is a charade: two synonyms join together.", "KEY can mean important; BOARD can mean a plank.", "KEY + BOARD gives KEYBOARD."],
-    explanation: "KEY can mean important, and a BOARD can be a plank. Join the two parts to get KEYBOARD, an input device."
-  },
-  {
-    id: "notebook",
-    left: "♫",
-    leftLabel: "NOTE · MUSICAL SOUND",
-    right: "📖",
-    rightLabel: "BOOK · A VOLUME",
-    prompt: "A place to record ideas: a musical sound and a volume (8)",
-    answer: "NOTEBOOK",
-    hints: ["Look for two words that can each mean something on their own.", "A NOTE is a musical sound; a BOOK is a volume.", "NOTE + BOOK gives NOTEBOOK."],
-    explanation: "A NOTE is a musical sound or written mark. A BOOK is a volume. Together they form NOTEBOOK, a place to record ideas."
-  },
-  {
-    id: "sunflower",
-    left: "☀",
-    leftLabel: "SUN · OUR STAR",
-    right: "🌼",
-    rightLabel: "FLOWER · A BLOOM",
-    prompt: "Tall garden plant: our star and a bloom (9)",
-    answer: "SUNFLOWER",
-    hints: ["The wordplay joins two things shown in the tiles.", "The first is the star at the centre of our solar system.", "SUN + FLOWER gives SUNFLOWER."],
-    explanation: "SUN is our star, and a FLOWER is a bloom. Join them to make SUNFLOWER, the tall garden plant."
-  },
-  {
-    id: "starfish",
-    left: "⭐",
-    leftLabel: "STAR · CELEBRITY",
-    right: "🐟",
-    rightLabel: "FISH · SEA CREATURE",
-    prompt: "Sea creature: a celebrity and a swimmer (8)",
-    answer: "STARFISH",
-    hints: ["The first part is another word for a celebrity.", "The second is an aquatic animal.", "STAR + FISH gives STARFISH."],
-    explanation: "A STAR is a celebrity, and a FISH is a sea creature. Joined together, they make STARFISH."
-  },
-  {
-    id: "nightmare",
-    left: "🌙",
-    leftLabel: "NIGHT · DARKNESS",
-    right: "🐴",
-    rightLabel: "MARE · FEMALE HORSE",
-    prompt: "A frightening dream: darkness and a female horse (8)",
-    answer: "NIGHTMARE",
-    hints: ["The definition is “a frightening dream”.", "NIGHT means darkness; a MARE is a female horse.", "NIGHT + MARE gives NIGHTMARE."],
-    explanation: "NIGHT means darkness, and a MARE is a female horse. Combine them to form NIGHTMARE, a frightening dream."
-  },
-  {
-    id: "raincoat",
-    left: "🌧",
-    leftLabel: "RAIN · WET WEATHER",
-    right: "🧥",
-    rightLabel: "COAT · OUTER GARMENT",
-    prompt: "Wet-weather protection: showers and an outer garment (8)",
-    answer: "RAINCOAT",
-    hints: ["The definition is something worn in wet weather.", "RAIN is the weather; COAT is the garment.", "RAIN + COAT gives RAINCOAT."],
-    explanation: "RAIN is wet weather, and a COAT is an outer garment. Put them together to get RAINCOAT, worn for protection from rain."
-  }
-];
-
-function daySeed(dateKey) {
-  return Number(String(dateKey).replaceAll("-", ""));
-}
-function getDailyGamePrompts(dateKey) {
-  const seed = daySeed(dateKey);
-  const invention = inventions[seed % inventions.length];
-  const cryptic = puzzles[seed % puzzles.length];
-  return { invention, cryptic };
-}
-
-
-const db = () => {
+const makeDb = () => {
   if (!process.env.DATABASE_URL) throw new Error("Database is not configured");
   return neon(process.env.DATABASE_URL);
 };
-const cleanGuess = value => String(value ?? "").normalize("NFKD").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 40);
+const ua = "SCTHRA/1.0 (https://scthra.vercel.app/contact.html)";
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const parseJson = value => {
+  if (!value) return null;
+  if (typeof value === "object") return value;
+  try { return JSON.parse(value); } catch { return null; }
+};
 const boundedInt = (value, min, max, fallback = 0) => {
   const number = Number(value);
   return Number.isInteger(number) ? Math.max(min, Math.min(max, number)) : fallback;
 };
-const reveal = (gameId, prompt, row) => gameId === "invention"
-  ? { answerYear: prompt.year, explanation: prompt.explanation, sourceUrl: prompt.sourceUrl, sourceLabel: prompt.sourceLabel, guess: row.guess, score: Number(row.score), correct: row.correct }
-  : { answer: prompt.answer, explanation: prompt.explanation, guess: row.guess, score: Number(row.score), correct: row.correct, elapsedSeconds: Number(row.elapsed_seconds), hintsUsed: Number(row.hints_used) };
-async function leaderboard(sql, gameId, dateKey, playerId) {
-  const rows = await sql`SELECT p.display_name, s.score, s.elapsed_seconds, (s.player_id = ${playerId}::uuid) AS is_me
-    FROM daily_game_scores s
-    JOIN profiles p ON p.player_id = s.player_id
-    WHERE s.game_id = ${gameId} AND s.challenge_date = ${dateKey} AND s.score > 0
-    ORDER BY s.score DESC, s.elapsed_seconds ASC, s.created_at ASC
-    LIMIT 10`;
-  return rows.map(row => ({ displayName: row.display_name, score: Number(row.score), elapsedSeconds: Number(row.elapsed_seconds), isMe: Boolean(row.is_me) }));
+
+async function fetchJson(url, timeoutMs = 10000) {
+  const response = await fetch(url, {
+    headers: { Accept: "application/json", "User-Agent": ua },
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  if (!response.ok) {
+    const retryAfter = response.headers.get("retry-after");
+    throw new Error("Upstream returned " + response.status + (retryAfter ? " (retry after " + retryAfter + ")" : ""));
+  }
+  return response.json();
 }
+
+function seededRandom(seedText) {
+  let seed = 2166136261;
+  for (const character of String(seedText)) {
+    seed ^= character.charCodeAt(0);
+    seed = Math.imul(seed, 16777619);
+  }
+  return () => {
+    seed += 0x6D2B79F5;
+    let value = seed;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(items, random) {
+  const output = [...items];
+  for (let index = output.length - 1; index > 0; index--) {
+    const swap = Math.floor(random() * (index + 1));
+    [output[index], output[swap]] = [output[swap], output[index]];
+  }
+  return output;
+}
+
+async function ensureCountryCatalog(sql) {
+  const stats = await sql.query(
+    "SELECT COUNT(*)::int AS total, MAX(updated_at) AS refreshed FROM country_flag_catalog"
+  );
+  const total = Number(stats[0]?.total || 0);
+  const refreshed = stats[0]?.refreshed ? new Date(stats[0].refreshed).getTime() : 0;
+  const fresh = total >= 170 && refreshed > Date.now() - 180 * 24 * 60 * 60 * 1000;
+
+  if (!fresh) {
+    const sources = [
+      "https://restcountries.conventus.de/v3.1/all?fields=name,cca2,region,independent,unMember",
+      "https://restcountries.com/v3.1/all?fields=name,cca2,region,independent,unMember",
+      "https://raw.githubusercontent.com/mledoze/countries/master/countries.json"
+    ];
+    let raw = null;
+    let lastError = null;
+
+    for (const source of sources) {
+      try {
+        raw = await fetchJson(source, 12000);
+        if (Array.isArray(raw)) break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    const countries = (Array.isArray(raw) ? raw : []).map(item => ({
+      cca2: String(item.cca2 || "").toUpperCase(),
+      commonName: String(item.name?.common || item.name?.commonName || item.name || "").trim(),
+      region: String(item.region || "Unknown").trim() || "Unknown",
+      independent: item.independent,
+      unMember: item.unMember
+    })).filter(item =>
+      /^[A-Z]{2}$/.test(item.cca2) &&
+      item.cca2 !== "AQ" &&
+      item.commonName.length > 1 &&
+      item.commonName.length <= 100 &&
+      (item.independent !== false || item.unMember === true)
+    );
+
+    if (countries.length >= 150) {
+      const payload = countries.map(({ cca2, commonName, region }) => ({
+        cca2,
+        common_name: commonName,
+        region
+      }));
+      await sql.query(
+        "INSERT INTO country_flag_catalog (cca2, common_name, region, flag_url, updated_at) " +
+        "SELECT item.cca2, item.common_name, item.region, " +
+        "'https://flagcdn.com/w640/' || lower(item.cca2) || '.png', NOW() " +
+        "FROM jsonb_to_recordset($1::jsonb) AS item(cca2 text, common_name text, region text) " +
+        "ON CONFLICT (cca2) DO UPDATE SET common_name = EXCLUDED.common_name, " +
+        "region = EXCLUDED.region, flag_url = EXCLUDED.flag_url, updated_at = NOW()",
+        [JSON.stringify(payload)]
+      );
+    } else if (total < 150) {
+      throw new Error("Country reference data is unavailable: " + (lastError?.message || "no usable records returned"));
+    }
+  }
+
+  const rows = await sql.query(
+    "SELECT cca2, common_name, region, flag_url FROM country_flag_catalog ORDER BY common_name ASC"
+  );
+  if (rows.length < 150) throw new Error("Country reference catalogue is incomplete");
+  return rows.map(row => ({
+    code: String(row.cca2).trim().toUpperCase(),
+    name: row.common_name,
+    region: row.region,
+    flagUrl: row.flag_url
+  }));
+}
+
+async function buildFlagChallenge(sql, dateKey) {
+  const countries = await ensureCountryCatalog(sql);
+  const random = seededRandom(dateKey + ":scthra:flag");
+  const chosen = shuffle(countries, random).slice(0, 5);
+
+  const items = chosen.map((answer, index) => {
+    const sameRegion = countries.filter(country =>
+      country.code !== answer.code && country.region === answer.region
+    );
+    const pool = sameRegion.length >= 3
+      ? sameRegion
+      : countries.filter(country => country.code !== answer.code);
+    const distractors = shuffle(pool, random).slice(0, 3);
+    const options = shuffle([answer, ...distractors], random).map(country => ({
+      code: country.code,
+      name: country.name
+    }));
+    return {
+      id: index + 1,
+      answerCode: answer.code,
+      answerName: answer.name,
+      flagUrl: answer.flagUrl,
+      options
+    };
+  });
+
+  return {
+    date: dateKey,
+    title: "Name the Flag",
+    instructions: "Identify all five flags. Choose one country for each flag, then submit your set.",
+    items,
+    catalogSource: "REST Countries open dataset · FlagCDN"
+  };
+}
+
+function safeWikipediaPage(page) {
+  const title = String(page?.titles?.normalized || page?.title || page?.displaytitle || "")
+    .replace(/<[^>]*>/g, "")
+    .trim();
+  let pageUrl = page?.content_urls?.desktop?.page;
+  if (!pageUrl && title) {
+    pageUrl = "https://en.wikipedia.org/wiki/" + encodeURIComponent(title).replace(/%20/g, "_");
+  }
+  try {
+    const parsed = new URL(pageUrl);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "en.wikipedia.org") return null;
+    return { title: title || "Wikipedia reading", url: parsed.href };
+  } catch {
+    return null;
+  }
+}
+
+async function buildOpenBookChallenge(dateKey) {
+  const parts = dateKey.split("-");
+  const month = parts[1], day = parts[2];
+  const sources = [
+    "https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/" + month + "/" + day,
+    "https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/" + month + "/" + day
+  ];
+  let feed = null;
+  let lastError = null;
+
+  for (const source of sources) {
+    try {
+      feed = await fetchJson(source, 12000);
+      if (feed && (Array.isArray(feed.events) || Array.isArray(feed.selected))) break;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!feed) {
+    throw new Error("Wikipedia's daily history feed is temporarily unavailable: " +
+      (lastError?.message || "no feed returned"));
+  }
+
+  const pool = [...(feed.selected || []), ...(feed.events || [])]
+    .map(event => {
+      const year = Number(event.year);
+      const text = String(event.text || "").replace(/\s+/g, " ").trim();
+      const pages = (Array.isArray(event.pages) ? event.pages : [])
+        .map(safeWikipediaPage)
+        .filter(Boolean)
+        .filter((page, index, all) => all.findIndex(other => other.url === page.url) === index)
+        .slice(0, 3);
+      return { year, text, pages };
+    })
+    .filter(event => Number.isInteger(event.year) && event.year > 0 && event.text.length >= 35)
+    .filter((event, index, all) =>
+      all.findIndex(other => other.year === event.year && other.text === event.text) === index
+    );
+
+  if (pool.length < 3) {
+    throw new Error("The history feed did not provide enough usable entries for today's research trail.");
+  }
+
+  const safePool = pool.filter(event =>
+    !/\b(genocide|massacre|terrorist|terrorism|suicide bombing|school shooting)\b/i.test(event.text)
+  );
+  const candidates = safePool.length >= 3 ? safePool : pool;
+  const random = seededRandom(dateKey + ":scthra:open-book");
+  const selected = shuffle(candidates, random).slice(0, 3);
+  const monthDayUrl = "https://en.wikipedia.org/wiki/" +
+    encodeURIComponent(new Date(dateKey + "T00:00:00Z").toLocaleDateString("en-US", {
+      timeZone: "UTC", month: "long", day: "numeric"
+    }).replace(/ /g, "_"));
+
+  const researchEvents = selected.map((event, index) => ({
+    id: index + 1,
+    year: event.year,
+    text: event.text.slice(0, 520),
+    pages: event.pages.length ? event.pages : [{ title: "This day in history", url: monthDayUrl }]
+  }));
+
+  const inventionTerms = /\b(invent|invention|invented|patent|first flight|first powered|discovered|demonstrated|launched|opened|published|prototype|telephone|computer|engine|radio|laser|microprocessor)\b/i;
+  const yearEvent = shuffle(candidates.filter(event => inventionTerms.test(event.text)), random)[0] || selected[0];
+  const yearSource = yearEvent.pages[0] || { title: "This day in history", url: monthDayUrl };
+
+  return {
+    date: dateKey,
+    whenWasIt: {
+      event: yearEvent.text.slice(0, 520),
+      year: yearEvent.year,
+      sourceTitle: yearSource.title,
+      sourceUrl: yearSource.url,
+      sourceLabel: "Wikipedia · On this day"
+    },
+    openBook: {
+      title: "Open Book",
+      subtitle: "Three moments from this date in history. Open the readings, follow the connections and build your own interpretation.",
+      theme: "A day in history · " + month + "/" + day,
+      events: researchEvents,
+      prompts: [
+        "Read all three moments. Identify one person, place, invention, institution or idea that shaped each story.",
+        "Find a meaningful connection between at least two stories. It could be a shared idea, a cause-and-effect relationship or a revealing contrast.",
+        "Write a short synthesis explaining what connects the stories and why that connection matters. Support it with details from at least two readings."
+      ],
+      sourceLabel: "Wikimedia On this day feed"
+    }
+  };
+}
+
+async function getDailyContent(sql, dateKey, gameId, builder) {
+  let rows = await sql.query(
+    "SELECT status, payload, updated_at FROM daily_game_content " +
+    "WHERE challenge_date = $1 AND game_id = $2 LIMIT 1",
+    [dateKey, gameId]
+  );
+  if (rows[0]?.status === "ready" && rows[0]?.payload) return parseJson(rows[0].payload);
+
+  let claimed = false;
+  if (!rows.length) {
+    const inserted = await sql.query(
+      "INSERT INTO daily_game_content (challenge_date, game_id, status) " +
+      "VALUES ($1, $2, 'pending') ON CONFLICT (challenge_date, game_id) DO NOTHING " +
+      "RETURNING challenge_date",
+      [dateKey, gameId]
+    );
+    claimed = inserted.length > 0;
+  } else {
+    const stale = !rows[0].updated_at ||
+      new Date(rows[0].updated_at).getTime() < Date.now() - 120000;
+    if (stale) {
+      const updated = await sql.query(
+        "UPDATE daily_game_content SET updated_at = NOW() " +
+        "WHERE challenge_date = $1 AND game_id = $2 AND status = 'pending' " +
+        "AND updated_at < NOW() - INTERVAL '120 seconds' RETURNING challenge_date",
+        [dateKey, gameId]
+      );
+      claimed = updated.length > 0;
+    }
+  }
+
+  if (claimed) {
+    try {
+      const payload = await builder();
+      await sql.query(
+        "UPDATE daily_game_content SET status = 'ready', payload = $3::jsonb, updated_at = NOW() " +
+        "WHERE challenge_date = $1 AND game_id = $2",
+        [dateKey, gameId, JSON.stringify(payload)]
+      );
+      return payload;
+    } catch (error) {
+      await sql.query(
+        "UPDATE daily_game_content SET updated_at = NOW() " +
+        "WHERE challenge_date = $1 AND game_id = $2 AND status = 'pending'",
+        [dateKey, gameId]
+      );
+      throw error;
+    }
+  }
+
+  for (let attempt = 0; attempt < 12; attempt++) {
+    await sleep(350);
+    rows = await sql.query(
+      "SELECT status, payload FROM daily_game_content " +
+      "WHERE challenge_date = $1 AND game_id = $2 LIMIT 1",
+      [dateKey, gameId]
+    );
+    if (rows[0]?.status === "ready" && rows[0]?.payload) return parseJson(rows[0].payload);
+  }
+  throw new Error("Today's challenge is being prepared. Please retry in a moment.");
+}
+
+async function leaderboard(sql, gameId, dateKey, playerId) {
+  const rows = await sql.query(
+    "SELECT p.display_name, s.score, s.elapsed_seconds, (s.player_id = $3::uuid) AS is_me " +
+    "FROM daily_game_scores s JOIN profiles p ON p.player_id = s.player_id " +
+    "WHERE s.game_id = $1 AND s.challenge_date = $2 AND s.score > 0 " +
+    "ORDER BY s.score DESC, s.elapsed_seconds ASC, s.created_at ASC LIMIT 10",
+    [gameId, dateKey, playerId]
+  );
+  return rows.map(row => ({
+    displayName: row.display_name,
+    score: Number(row.score),
+    elapsedSeconds: Number(row.elapsed_seconds),
+    isMe: Boolean(row.is_me)
+  }));
+}
+
 async function ensureProfile(sql, user) {
   const fallback = "Explorer " + user.id.slice(0, 4).toUpperCase();
-  await sql`INSERT INTO profiles (player_id, display_name) VALUES (${user.id}, ${fallback}) ON CONFLICT (player_id) DO NOTHING`;
+  await sql.query(
+    "INSERT INTO profiles (player_id, display_name) VALUES ($1, $2) ON CONFLICT (player_id) DO NOTHING",
+    [user.id, fallback]
+  );
 }
+
+function revealWhenWasIt(row, challenge) {
+  return {
+    answerYear: challenge.whenWasIt.year,
+    explanation: challenge.whenWasIt.event,
+    sourceUrl: challenge.whenWasIt.sourceUrl,
+    sourceLabel: challenge.whenWasIt.sourceLabel,
+    guess: Number(row.guess),
+    score: Number(row.score),
+    correct: Boolean(row.correct)
+  };
+}
+function revealFlags(row, challenge) {
+  const guesses = parseJson(row.guess) || [];
+  const correctCount = challenge.items.filter((item, index) =>
+    String(guesses[index] || "").toUpperCase() === item.answerCode
+  ).length;
+  return {
+    score: Number(row.score),
+    correctCount,
+    total: challenge.items.length,
+    results: challenge.items.map((item, index) => {
+      const selected = item.options.find(option =>
+        option.code === String(guesses[index] || "").toUpperCase()
+      );
+      return {
+        flagUrl: item.flagUrl,
+        answerName: item.answerName,
+        selectedName: selected?.name || "No answer",
+        correct: Boolean(selected && selected.code === item.answerCode)
+      };
+    })
+  };
+}
+function revealOpenBook(row) {
+  const data = parseJson(row.guess) || {};
+  return {
+    reflection: String(data.reflection || ""),
+    sources: Array.isArray(data.sources) ? data.sources : [],
+    score: Number(row.score),
+    submittedAt: row.created_at || null
+  };
+}
+async function completedResearchCount(sql, dateKey) {
+  const rows = await sql.query(
+    "SELECT COUNT(*)::int AS total FROM daily_game_scores " +
+    "WHERE game_id = 'open_book' AND challenge_date = $1 AND score > 0",
+    [dateKey]
+  );
+  return Number(rows[0]?.total || 0);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -228,117 +410,199 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
+
   try {
     const user = await requireUser(req);
     if (!user) return authRequired(res);
-    const sql = db(), dateKey = utcDateKey();
+
+    const sql = makeDb();
+    const dateKey = utcDateKey();
     await ensureProfile(sql, user);
-    const prompts = getDailyGamePrompts(dateKey);
+
+    const results = await Promise.all([
+      getDailyContent(sql, dateKey, "flag", () => buildFlagChallenge(sql, dateKey)),
+      getDailyContent(sql, dateKey, "open_book", () => buildOpenBookChallenge(dateKey)),
+      sql.query(
+        "SELECT game_id, guess, score, correct, hints_used, elapsed_seconds, created_at " +
+        "FROM daily_game_scores WHERE player_id = $1 AND challenge_date = $2",
+        [user.id, dateKey]
+      )
+    ]);
+    const flagChallenge = results[0];
+    const historyChallenge = results[1];
+    const scoreRows = results[2];
+    const byId = Object.fromEntries(scoreRows.map(row => [row.game_id, row]));
+    const whenAttempt = byId.invention || null;
+    const flagAttempt = byId.flag || null;
+    const researchAttempt = byId.open_book || null;
 
     if (req.method === "GET") {
-      const [scores, sessions, inventionBoard, crypticBoard] = await Promise.all([
-        sql`SELECT game_id, guess, score, correct, hints_used, elapsed_seconds
-          FROM daily_game_scores WHERE player_id = ${user.id} AND challenge_date = ${dateKey}`,
-        sql`SELECT started_at, hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND challenge_date = ${dateKey} AND game_id = 'cryptic' LIMIT 1`,
+      const boards = await Promise.all([
         leaderboard(sql, "invention", dateKey, user.id),
-        leaderboard(sql, "cryptic", dateKey, user.id)
+        leaderboard(sql, "flag", dateKey, user.id),
+        completedResearchCount(sql, dateKey)
       ]);
-      const byId = Object.fromEntries(scores.map(row => [row.game_id, row]));
-      const inventionAttempt = byId.invention || null;
-      const crypticAttempt = byId.cryptic || null;
       return res.status(200).json({
         date: dateKey,
-        invention: {
-          id: prompts.invention.id,
-          title: prompts.invention.title,
-          question: prompts.invention.question,
-          subtitle: prompts.invention.subtitle,
-          minimumYear: 1700,
-          maximumYear: 2026,
-          sourceLabel: prompts.invention.sourceLabel,
-          attempt: inventionAttempt ? reveal("invention", prompts.invention, inventionAttempt) : null
+        whenWasIt: {
+          question: "What year did this historical milestone take place?",
+          event: historyChallenge.whenWasIt.event,
+          minimumYear: 1000,
+          maximumYear: new Date(dateKey + "T00:00:00Z").getUTCFullYear(),
+          sourceTitle: historyChallenge.whenWasIt.sourceTitle,
+          sourceUrl: historyChallenge.whenWasIt.sourceUrl,
+          sourceLabel: historyChallenge.whenWasIt.sourceLabel,
+          attempt: whenAttempt ? revealWhenWasIt(whenAttempt, historyChallenge) : null
         },
-        cryptic: {
-          id: prompts.cryptic.id,
-          left: prompts.cryptic.left,
-          leftLabel: prompts.cryptic.leftLabel,
-          right: prompts.cryptic.right,
-          rightLabel: prompts.cryptic.rightLabel,
-          prompt: prompts.cryptic.prompt,
-          hintsUsed: Number(sessions[0]?.hints_used || 0),
-          revealedHints: prompts.cryptic.hints.slice(0, Number(sessions[0]?.hints_used || 0)),
-          startedAt: sessions[0]?.started_at || null,
-          attempt: crypticAttempt ? reveal("cryptic", prompts.cryptic, crypticAttempt) : null
+        flag: {
+          title: flagChallenge.title,
+          instructions: flagChallenge.instructions,
+          items: flagChallenge.items.map(item => ({
+            id: item.id,
+            flagUrl: item.flagUrl,
+            options: item.options
+          })),
+          attempt: flagAttempt ? revealFlags(flagAttempt, flagChallenge) : null
         },
-        leaderboards: { invention: inventionBoard, cryptic: crypticBoard }
+        openBook: {
+          ...historyChallenge.openBook,
+          completionCount: boards[2],
+          attempt: researchAttempt ? revealOpenBook(researchAttempt) : null
+        },
+        leaderboards: { invention: boards[0], flag: boards[1] }
       });
     }
 
     const body = req.body || {};
-    const gameId = body.gameId;
-    if (!["invention", "cryptic"].includes(gameId)) return res.status(400).json({ error: "Unknown daily game." });
-
-    if (body.action === "start" && gameId === "cryptic") {
-      const prior = await sql`SELECT guess, score, correct, hints_used, elapsed_seconds
-        FROM daily_game_scores WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`;
-      if (prior.length) return res.status(200).json({ alreadyPlayed: true, reveal: reveal("cryptic", prompts.cryptic, prior[0]) });
-      const inserted = await sql`INSERT INTO daily_game_sessions (player_id, game_id, challenge_date)
-        VALUES (${user.id}, 'cryptic', ${dateKey}) ON CONFLICT (player_id, game_id, challenge_date) DO NOTHING RETURNING started_at`;
-      const session = inserted[0] || (await sql`SELECT started_at FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
-      const current = (await sql`SELECT hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
-      return res.status(200).json({ startedAt: session?.started_at || null, hintsUsed: Number(current?.hints_used || 0), alreadyStarted: !inserted.length });
+    const gameId = String(body.gameId || "");
+    if (!["invention", "flag", "open_book"].includes(gameId)) {
+      return res.status(400).json({ error: "Unknown daily game." });
+    }
+    if (body.action !== "submit") {
+      return res.status(400).json({ error: "Unknown action." });
     }
 
-    if (body.action === "hint" && gameId === "cryptic") {
-      const session = (await sql`SELECT hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
-      if (!session) return res.status(409).json({ error: "Start today's minute cryptic before requesting a hint." });
-      const used = Number(session.hints_used || 0);
-      if (used >= 3) return res.status(409).json({ error: "All three hints have already been revealed." });
-      const updated = await sql`UPDATE daily_game_sessions SET hints_used = LEAST(hints_used + 1, 3)
-        WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey}
-        RETURNING hints_used`;
-      const hintsUsed = Number(updated[0]?.hints_used || 0);
-      return res.status(200).json({ hintNumber: hintsUsed, hint: prompts.cryptic.hints[hintsUsed - 1], hintsUsed });
+    const prior = await sql.query(
+      "SELECT game_id, guess, score, correct, hints_used, elapsed_seconds, created_at " +
+      "FROM daily_game_scores WHERE player_id = $1 AND game_id = $2 AND challenge_date = $3 LIMIT 1",
+      [user.id, gameId, dateKey]
+    );
+    if (prior.length) {
+      const row = prior[0];
+      const reveal = gameId === "invention"
+        ? revealWhenWasIt(row, historyChallenge)
+        : gameId === "flag"
+          ? revealFlags(row, flagChallenge)
+          : revealOpenBook(row);
+      return res.status(200).json({
+        alreadyPlayed: true,
+        reveal,
+        leaderboards: gameId === "invention" || gameId === "flag"
+          ? {
+              invention: await leaderboard(sql, "invention", dateKey, user.id),
+              flag: await leaderboard(sql, "flag", dateKey, user.id)
+            }
+          : undefined,
+        completionCount: gameId === "open_book"
+          ? await completedResearchCount(sql, dateKey)
+          : undefined
+      });
     }
 
-    if (body.action !== "submit") return res.status(400).json({ error: "Unknown action." });
-    const prior = await sql`SELECT guess, score, correct, hints_used, elapsed_seconds
-      FROM daily_game_scores WHERE player_id = ${user.id} AND game_id = ${gameId} AND challenge_date = ${dateKey} LIMIT 1`;
-    if (prior.length) return res.status(200).json({ alreadyPlayed: true, reveal: reveal(gameId, prompts[gameId], prior[0]), leaderboards: { invention: await leaderboard(sql, "invention", dateKey, user.id), cryptic: await leaderboard(sql, "cryptic", dateKey, user.id) } });
+    let guess = "";
+    let score = 0;
+    let correct = false;
 
-    let guess = "", correct = false, score = 0, hintsUsed = 0, elapsedSeconds = 0;
     if (gameId === "invention") {
       const year = Number(body.guess);
-      if (!Number.isInteger(year) || year < 1700 || year > 2026) return res.status(400).json({ error: "Choose a year between 1700 and 2026." });
+      const maximumYear = new Date(dateKey + "T00:00:00Z").getUTCFullYear();
+      if (!Number.isInteger(year) || year < 1000 || year > maximumYear) {
+        return res.status(400).json({ error: "Choose a valid year within the available range." });
+      }
       guess = String(year);
-      correct = year === prompts.invention.year;
-      score = Math.max(0, Math.min(1000, Math.round(1000 * Math.exp(-Math.abs(year - prompts.invention.year) / 18))));
+      correct = year === historyChallenge.whenWasIt.year;
+      score = Math.max(0, Math.min(1000,
+        Math.round(1000 * Math.exp(-Math.abs(year - historyChallenge.whenWasIt.year) / 18))
+      ));
+    } else if (gameId === "flag") {
+      const answers = Array.isArray(body.answers) ? body.answers : [];
+      if (answers.length !== flagChallenge.items.length) {
+        return res.status(400).json({ error: "Answer all five flags before submitting." });
+      }
+      const guesses = answers.map(value => String(value || "").toUpperCase());
+      const valid = flagChallenge.items.every((item, index) =>
+        item.options.some(option => option.code === guesses[index])
+      );
+      if (!valid) return res.status(400).json({ error: "One or more flag selections are invalid." });
+      const correctCount = flagChallenge.items.filter((item, index) =>
+        guesses[index] === item.answerCode
+      ).length;
+      guess = JSON.stringify(guesses);
+      score = correctCount * 200;
+      correct = correctCount === flagChallenge.items.length;
     } else {
-      const session = (await sql`SELECT started_at, hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
-      if (!session) return res.status(409).json({ error: "Start today's minute cryptic before submitting an answer." });
-      hintsUsed = boundedInt(session.hints_used, 0, 3, 0);
-      elapsedSeconds = Math.max(0, Math.min(60, Math.floor((Date.now() - new Date(session.started_at).getTime()) / 1000)));
-      guess = cleanGuess(body.guess);
-      correct = elapsedSeconds <= 60 && guess === prompts.cryptic.answer;
-      score = correct ? Math.max(100, 1000 - hintsUsed * 150 - elapsedSeconds * 3) : 0;
+      const reflection = String(body.reflection || "")
+        .replace(/[\u0000-\u001f]/g, " ")
+        .trim();
+      const sourceCandidates = Array.isArray(body.sources) ? body.sources : [];
+      const allowedSources = historyChallenge.openBook.events.flatMap(event =>
+        event.pages.map(page => page.url)
+      );
+      const sources = [...new Set(
+        sourceCandidates.map(value => String(value || ""))
+          .filter(value => allowedSources.includes(value))
+      )].slice(0, 6);
+
+      if (reflection.length < 120 || reflection.length > 1800) {
+        return res.status(400).json({ error: "Write a research note of 120–1,800 characters." });
+      }
+      if (sources.length < 2) {
+        return res.status(400).json({ error: "Cite at least two of today's readings." });
+      }
+      guess = JSON.stringify({ reflection, sources });
+      score = 1000;
+      correct = true;
     }
 
-    const inserted = await sql`INSERT INTO daily_game_scores
-      (player_id, game_id, challenge_date, guess, score, correct, hints_used, elapsed_seconds)
-      VALUES (${user.id}, ${gameId}, ${dateKey}, ${guess}, ${score}, ${correct}, ${hintsUsed}, ${elapsedSeconds})
-      ON CONFLICT (player_id, game_id, challenge_date) DO NOTHING
-      RETURNING game_id, guess, score, correct, hints_used, elapsed_seconds`;
-    const row = inserted[0] || (await sql`SELECT game_id, guess, score, correct, hints_used, elapsed_seconds
-      FROM daily_game_scores WHERE player_id = ${user.id} AND game_id = ${gameId} AND challenge_date = ${dateKey} LIMIT 1`)[0];
-    if (gameId === "cryptic") await sql`DELETE FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey}`;
-    const finalReveal = reveal(gameId, prompts[gameId], row);
-    const [inventionBoard, crypticBoard] = await Promise.all([
-      leaderboard(sql, "invention", dateKey, user.id),
-      leaderboard(sql, "cryptic", dateKey, user.id)
-    ]);
-    return res.status(200).json({ alreadyPlayed: !inserted.length, reveal: finalReveal, leaderboards: { invention: inventionBoard, cryptic: crypticBoard } });
+    const inserted = await sql.query(
+      "INSERT INTO daily_game_scores " +
+      "(player_id, game_id, challenge_date, guess, score, correct, hints_used, elapsed_seconds) " +
+      "VALUES ($1, $2, $3, $4, $5, $6, 0, 0) " +
+      "ON CONFLICT (player_id, game_id, challenge_date) DO NOTHING " +
+      "RETURNING game_id, guess, score, correct, hints_used, elapsed_seconds, created_at",
+      [user.id, gameId, dateKey, guess, score, correct]
+    );
+    const row = inserted[0] || (await sql.query(
+      "SELECT game_id, guess, score, correct, hints_used, elapsed_seconds, created_at " +
+      "FROM daily_game_scores WHERE player_id = $1 AND game_id = $2 AND challenge_date = $3 LIMIT 1",
+      [user.id, gameId, dateKey]
+    ))[0];
+
+    const reveal = gameId === "invention"
+      ? revealWhenWasIt(row, historyChallenge)
+      : gameId === "flag"
+        ? revealFlags(row, flagChallenge)
+        : revealOpenBook(row);
+
+    if (gameId === "open_book") {
+      return res.status(200).json({
+        alreadyPlayed: !inserted.length,
+        reveal,
+        completionCount: await completedResearchCount(sql, dateKey)
+      });
+    }
+    return res.status(200).json({
+      alreadyPlayed: !inserted.length,
+      reveal,
+      leaderboards: {
+        invention: await leaderboard(sql, "invention", dateKey, user.id),
+        flag: await leaderboard(sql, "flag", dateKey, user.id)
+      }
+    });
   } catch (error) {
     console.error("SCTHRA daily games API error:", error);
-    return res.status(503).json({ error: "Today's mini-games are temporarily unavailable. Please try again shortly." });
+    return res.status(503).json({
+      error: "Today's daily games are temporarily unavailable. Please retry shortly."
+    });
   }
 }
