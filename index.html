@@ -1093,6 +1093,7 @@
     <div class="drawer-account">
       <div id="cloud-profile-status" role="status">CHECKING ACCOUNT…</div>
       <a class="community-nav-link account-link" id="account-link" href="/signin.html?next=%2Fprofile.html">SIGN IN TO SCTHRA ↗</a>
+      <button class="community-nav-link" id="cloud-signout" type="button" hidden>SIGN OUT ↗</button>
     </div>
     <a class="games-feature" href="/games.html"><span class="games-feature-icon">✳</span><span><strong>DAILY MINI GAMES</strong><small>Two new ways to stay curious</small></span><span class="games-feature-arrow">↗</span></a>
     <details class="drawer-group">
@@ -2938,21 +2939,21 @@
         if (!response.ok) throw new Error(data.error || 'Cloud sync failed');
         return data;
       },
-      async signIn() {
-        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/' } });
-        if (error) throw error;
-      },
       async signOut() { await supabase.auth.signOut(); window.location.reload(); },
       async init() {
         const { data } = await supabase.auth.getSession();
         this.session = data.session;
         const accountLink = document.getElementById('account-link');
+        const signOutButton = document.getElementById('cloud-signout');
         const paintAccount = session => {
-          if (!accountLink) return;
-          accountLink.href = session ? '/profile.html' : '/signin.html?next=%2Fprofile.html';
-          accountLink.textContent = session ? 'OPEN MEMBER PROFILE ↗' : 'SIGN IN TO SCTHRA ↗';
+          if (accountLink) {
+            accountLink.href = session ? '/profile.html' : '/signin.html?next=%2Fprofile.html';
+            accountLink.textContent = session ? 'OPEN MEMBER PROFILE ↗' : 'SIGN IN TO SCTHRA ↗';
+          }
+          if (signOutButton) signOutButton.hidden = !session;
         };
         paintAccount(this.session);
+        if (signOutButton) signOutButton.addEventListener('click', () => this.signOut());
         supabase.auth.onAuthStateChange((_event, session) => {
           this.session = session;
           paintAccount(session);
