@@ -98,6 +98,12 @@ function friendlyError(data,response){
   return seconds>0&&!/retry in|retry after/i.test(base)?base+" Retry in about "+seconds.toLocaleString()+" seconds.":base;
 }
 async function request(payload){
+  const auth=await supabase.auth.getSession();
+  session=auth.data.session;
+  if(!session){
+    location.replace("/signin.html?next="+encodeURIComponent(location.pathname));
+    throw new Error("Please sign in again to continue.");
+  }
   const response=await fetch("/api/daily-games?game=flag",{
     method:payload?"POST":"GET",
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
@@ -105,6 +111,10 @@ async function request(payload){
     signal:AbortSignal.timeout(15000)
   });
   const data=await response.json().catch(()=>({}));
+  if(response.status===401){
+    location.replace("/signin.html?next="+encodeURIComponent(location.pathname));
+    throw new Error("Your session has expired. Please sign in again.");
+  }
   if(!response.ok)throw new Error(friendlyError(data,response));
   return data;
 }
