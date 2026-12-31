@@ -595,6 +595,8 @@ if (!session) {
       if (when.attempt) showWhenResult(when.attempt);
 
       $("flag-date").textContent = data.date + " · UTC";
+      document.querySelector("#flag-game .tag").textContent =
+        "FIVE FLAGS · " + String(data.flag.difficultyLabel || "DAILY").toUpperCase();
       $("flag-instructions").textContent = data.flag.instructions;
       renderFlagItems(data.flag.items, data.flag.attempt);
       renderLeaderboard("flag-board", data.leaderboards.flag || []);
