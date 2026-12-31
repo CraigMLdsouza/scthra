@@ -33,7 +33,7 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 <div class="meta"><span id="date-label">DAILY CHALLENGE</span><span id="round-label">ROUND 01 / 01</span></div>
 <div class="location"><div class="pin">✳</div><div class="city" id="city">Finding today's place…</div><div class="country" id="country">One location. One temperature.</div></div>
 <div class="question">What will today's high reach?</div>
-<div class="guess-wrap"><div class="profile-row"><label for="player-name">YOUR PLAYER NAME</label><div class="profile-edit"><input id="player-name" maxlength="24" minlength="2" placeholder="Choose a name"><button id="save-name" type="button">SAVE</button></div><div class="profile-status" id="name-status">GUEST PROFILE · CLOUD SAVED</div></div>
+<div class="guess-wrap"><div class="profile-row"><label for="player-name">YOUR PLAYER NAME</label><button id="google-auth" type="button" class="submit" style="margin:0 0 12px;padding:12px">CONTINUE WITH GOOGLE ↗</button><div class="profile-edit"><input id="player-name" maxlength="24" minlength="2" placeholder="Choose a name"><button id="save-name" type="button">SAVE</button></div><div class="profile-status" id="name-status">GUEST PROFILE · CLOUD SAVED</div></div>
 <div class="guess-line"><input id="guess" type="number" inputmode="decimal" min="-60" max="60" step="0.1" value="20" aria-label="Your temperature guess"><span class="unit">°C</span></div>
 <input id="slider" type="range" min="-60" max="60" step="0.5" value="20" aria-label="Adjust temperature guess">
 <div class="range-labels"><span>−60°C</span><span>0°C</span><span>+60°C</span></div>
@@ -53,22 +53,20 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 </div>
 <section class="leaderboard-panel"><div class="board-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="leaderboard"><div class="empty-board">Loading today’s scores…</div></div></section><div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · <a href="/privacy.html">PRIVACY</a> · NEW CHALLENGE EVERY UTC DAY</div>
 </main>
-<script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
 const $=id=>document.getElementById(id);
-const ID_KEY="SCTHRA_player_id";
-function playerId(){
-  let id=localStorage.getItem(ID_KEY);
-  if(!id){id=crypto.randomUUID();localStorage.setItem(ID_KEY,id)}
-  return id;
-}
-const id=playerId();
+let session=null;
+let id=null;
 let profileName="Explorer "+id.slice(0,4).toUpperCase();
 let challenge=null;
 let history=[];
 const guess=$("guess"),slider=$("slider");
 const escapeHtml=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function request(url,options={}){
-  const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})},signal:AbortSignal.timeout(12000)});
+  if(!session?.access_token)throw new Error("Sign in with Google to continue.");
+  const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,...(options.headers||{})},signal:AbortSignal.timeout(12000)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Request failed");
   return data;
@@ -99,19 +97,24 @@ async function saveName(){
   const value=$("player-name").value.trim();
   if(value.length<2||value.length>24){$("name-status").textContent="USE 2–24 CHARACTERS";return}
   try{
-    const data=await request("/api/profile",{method:"POST",body:JSON.stringify({playerId:id,action:"profile",displayName:value})});
+    const data=await request("/api/profile",{method:"POST",body:JSON.stringify({action:"profile",displayName:value})});
     profileName=data.profile.display_name;$("player-name").value=profileName;$("name-status").textContent="PROFILE SAVED TO CLOUD";
   }catch(error){$("name-status").textContent=error.message}
 }
 $("save-name").addEventListener("click",saveName);
 async function boot(){
   $("status").textContent="CONNECTING TO SCTHRA…";
+  const auth=await supabase.auth.getSession();session=auth.data.session;
+  $("google-auth").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
+  $("google-auth").onclick=async()=>{if(session){await supabase.auth.signOut();location.reload();}else{const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/temperature.html"}});if(error)$("status").textContent=error.message;}};
+  if(!session){$("status").textContent="SIGN IN WITH GOOGLE TO PLAY AND SAVE YOUR SCORE";$("submit").disabled=true;$("name-status").textContent="GOOGLE SIGN-IN REQUIRED";return;}
+  id=session.user.id;
   try{
-    const profile=await request("/api/profile?playerId="+encodeURIComponent(id));
+    const profile=await request("/api/profile");
     if(profile.profile){profileName=profile.profile.display_name;history=profile.scores||[]}
-    else await request("/api/profile",{method:"POST",body:JSON.stringify({playerId:id,action:"profile",displayName:profileName})});
+    else await request("/api/profile",{method:"POST",body:JSON.stringify({action:"profile",displayName:profileName})});
     $("player-name").value=profileName;refreshStats();
-    challenge=await request("/api/game?playerId="+encodeURIComponent(id));
+    challenge=await request("/api/game");
     $("date-label").textContent=challenge.date+" · UTC";
     $("city").textContent=challenge.city.name;$("country").textContent=challenge.city.country;
     renderLeaderboard(challenge.leaderboard);
@@ -128,7 +131,7 @@ $("submit").addEventListener("click",async()=>{
   if(!Number.isFinite(value)||value < -60||value>60){$("status").textContent="ENTER A TEMPERATURE BETWEEN −60°C AND 60°C";return}
   $("submit").disabled=true;$("status").textContent="VERIFYING YOUR GUESS…";
   try{
-    const result=await request("/api/game",{method:"POST",body:JSON.stringify({playerId:id,displayName:profileName,guessC:value})});
+    const result=await request("/api/game",{method:"POST",body:JSON.stringify({displayName:profileName,guessC:value})});
     showResult(result);history.unshift({challenge_date:challenge.date,points:result.points});
     refreshStats();renderLeaderboard(result.leaderboard||[]);
   }catch(error){$("submit").disabled=false;$("status").textContent=error.message||"COULD NOT SAVE YOUR SCORE"}
