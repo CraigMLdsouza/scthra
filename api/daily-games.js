@@ -710,7 +710,7 @@ export default async function handler(req, res) {
       correct = correctCount === flagChallenge.items.length;
     } else {
       const reflection = String(body.reflection || "")
-        .replace(/[\\u0000-\\u001f]/g, " ")
+        .replace(/[\u0000-\u001f]/g, " ")
         .trim();
       const sourceCandidates = Array.isArray(body.sources) ? body.sources : [];
       const conceptGroups = historyChallenge.openBook.events.map(event =>
