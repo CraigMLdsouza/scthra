@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       const [scores, sessions, inventionBoard, crypticBoard] = await Promise.all([
         sql`SELECT game_id, guess, score, correct, hints_used, elapsed_seconds
           FROM daily_game_scores WHERE player_id = ${user.id} AND challenge_date = ${dateKey}`,
-        sql`SELECT started_at FROM daily_game_sessions WHERE player_id = ${user.id} AND challenge_date = ${dateKey} AND game_id = 'cryptic' LIMIT 1`,
+        sql`SELECT started_at, hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND challenge_date = ${dateKey} AND game_id = 'cryptic' LIMIT 1`,
         leaderboard(sql, "invention", dateKey, user.id),
         leaderboard(sql, "cryptic", dateKey, user.id)
       ]);
@@ -72,7 +72,8 @@ export default async function handler(req, res) {
           right: prompts.cryptic.right,
           rightLabel: prompts.cryptic.rightLabel,
           prompt: prompts.cryptic.prompt,
-          hints: prompts.cryptic.hints,
+          hintsUsed: Number(sessions[0]?.hints_used || 0),
+          revealedHints: prompts.cryptic.hints.slice(0, Number(sessions[0]?.hints_used || 0)),
           startedAt: sessions[0]?.started_at || null,
           attempt: crypticAttempt ? reveal("cryptic", prompts.cryptic, crypticAttempt) : null
         },
@@ -91,7 +92,20 @@ export default async function handler(req, res) {
       const inserted = await sql`INSERT INTO daily_game_sessions (player_id, game_id, challenge_date)
         VALUES (${user.id}, 'cryptic', ${dateKey}) ON CONFLICT (player_id, game_id, challenge_date) DO NOTHING RETURNING started_at`;
       const session = inserted[0] || (await sql`SELECT started_at FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
-      return res.status(200).json({ startedAt: session?.started_at || null, alreadyStarted: !inserted.length });
+      const current = (await sql`SELECT hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
+      return res.status(200).json({ startedAt: session?.started_at || null, hintsUsed: Number(current?.hints_used || 0), alreadyStarted: !inserted.length });
+    }
+
+    if (body.action === "hint" && gameId === "cryptic") {
+      const session = (await sql`SELECT hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
+      if (!session) return res.status(409).json({ error: "Start today's minute cryptic before requesting a hint." });
+      const used = Number(session.hints_used || 0);
+      if (used >= 3) return res.status(409).json({ error: "All three hints have already been revealed." });
+      const updated = await sql`UPDATE daily_game_sessions SET hints_used = LEAST(hints_used + 1, 3)
+        WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey}
+        RETURNING hints_used`;
+      const hintsUsed = Number(updated[0]?.hints_used || 0);
+      return res.status(200).json({ hintNumber: hintsUsed, hint: prompts.cryptic.hints[hintsUsed - 1], hintsUsed });
     }
 
     if (body.action !== "submit") return res.status(400).json({ error: "Unknown action." });
@@ -107,9 +121,9 @@ export default async function handler(req, res) {
       correct = year === prompts.invention.year;
       score = Math.max(0, Math.min(1000, Math.round(1000 * Math.exp(-Math.abs(year - prompts.invention.year) / 18))));
     } else {
-      hintsUsed = boundedInt(body.hintsUsed, 0, 3, 0);
-      const session = (await sql`SELECT started_at FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
+      const session = (await sql`SELECT started_at, hints_used FROM daily_game_sessions WHERE player_id = ${user.id} AND game_id = 'cryptic' AND challenge_date = ${dateKey} LIMIT 1`)[0];
       if (!session) return res.status(409).json({ error: "Start today's minute cryptic before submitting an answer." });
+      hintsUsed = boundedInt(session.hints_used, 0, 3, 0);
       elapsedSeconds = Math.max(0, Math.min(60, Math.floor((Date.now() - new Date(session.started_at).getTime()) / 1000)));
       guess = cleanGuess(body.guess);
       correct = elapsedSeconds <= 60 && guess === prompts.cryptic.answer;
