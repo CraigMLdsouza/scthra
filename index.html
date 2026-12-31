@@ -4115,7 +4115,7 @@
       if (State.fetching) return;
       State.fetching = true;
       try {
-        loadCommunityCards();
+        await loadCommunityCards();
         // Retry with fresh source picks if a wave yields nothing (rate limits, dedupe, offline blips)
         for (let attempt = 0; attempt < 3; attempt++) {
           const incoming = [];
