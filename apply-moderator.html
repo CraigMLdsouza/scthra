@@ -4,7 +4,7 @@
 <script type="module">
 import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");let session=null;const $=id=>document.getElementById(id);
-async function init(){const s=await supabase.auth.getSession();session=s.data.session;$("signed-in").textContent=session?"SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT"):"SIGN IN WITH GOOGLE TO APPLY";if(!session){$("signed-in").innerHTML='<button class="btn" id="login">CONTINUE WITH GOOGLE ↗</button>';$("login").onclick=()=>supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}})}}
+async function init(){const s=await supabase.auth.getSession();session=s.data.session;if(!session){location.replace("/signin.html?next="+encodeURIComponent("/apply-moderator.html"));return;}$("signed-in").textContent="SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT");}
 $("apply-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!session){$("status").textContent="Sign in with Google first.";return}
  if(!$("standards").checked||!$("policies").checked){$("status").textContent="Please confirm the standards, age and policy checkboxes.";return}
