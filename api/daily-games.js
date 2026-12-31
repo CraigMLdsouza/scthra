@@ -25,7 +25,15 @@ async function fetchJson(url, timeoutMs = 10000) {
   });
   if (!response.ok) {
     const retryAfter = response.headers.get("retry-after");
-    throw new Error("Upstream returned " + response.status + (retryAfter ? " (retry after " + retryAfter + ")" : ""));
+    const error = new Error("Upstream returned " + response.status + (retryAfter ? " (retry after " + retryAfter + ")" : ""));
+    error.status = response.status;
+    if (retryAfter) {
+      const seconds = Number(retryAfter);
+      error.retryAfterSeconds = Number.isFinite(seconds)
+        ? Math.max(1, Math.min(3600, seconds))
+        : Math.max(1, Math.min(3600, Math.ceil((Date.parse(retryAfter) - Date.now()) / 1000)));
+    }
+    throw error;
   }
   return response.json();
 }
@@ -63,19 +71,22 @@ async function ensureCountryCatalog(sql) {
 
   if (!fresh) {
     const sources = [
-      "https://restcountries.conventus.de/v3.1/all?fields=name,cca2,region,independent,unMember",
-      "https://restcountries.com/v3.1/all?fields=name,cca2,region,independent,unMember",
-      "https://raw.githubusercontent.com/mledoze/countries/master/countries.json"
+      { url: "https://restcountries.conventus.de/v3.1/all?fields=name,cca2,region,independent,unMember", timeout: 3500 },
+      { url: "https://raw.githubusercontent.com/mledoze/countries/master/countries.json", timeout: 4000 }
     ];
     let raw = null;
     let lastError = null;
 
     for (const source of sources) {
       try {
-        raw = await fetchJson(source, 12000);
+        raw = await fetchJson(source.url, source.timeout);
         if (Array.isArray(raw)) break;
       } catch (error) {
         lastError = error;
+        if (error.status === 429 && source.url.includes("restcountries.conventus.de")) {
+          raw = null;
+          continue;
+        }
       }
     }
 
@@ -181,18 +192,19 @@ async function buildOpenBookChallenge(dateKey) {
   const parts = dateKey.split("-");
   const month = parts[1], day = parts[2];
   const sources = [
-    "https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/" + month + "/" + day,
-    "https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/" + month + "/" + day
+    { url: "https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/" + month + "/" + day, timeout: 5000 },
+    { url: "https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/" + month + "/" + day, timeout: 3000 }
   ];
   let feed = null;
   let lastError = null;
 
   for (const source of sources) {
     try {
-      feed = await fetchJson(source, 12000);
+      feed = await fetchJson(source.url, source.timeout);
       if (feed && (Array.isArray(feed.events) || Array.isArray(feed.selected))) break;
     } catch (error) {
       lastError = error;
+      if (error.status === 429) break;
     }
   }
   if (!feed) {
@@ -200,7 +212,7 @@ async function buildOpenBookChallenge(dateKey) {
       (lastError?.message || "no feed returned"));
   }
 
-  const pool = [...(feed.selected || []), ...(feed.events || [])]
+  const pool = [...(feed.selected || []), ...(feed.events || []), ...(feed.births || []), ...(feed.deaths || []), ...(feed.holidays || [])]
     .map(event => {
       const year = Number(event.year);
       const text = String(event.text || "").replace(/\s+/g, " ").trim();
@@ -211,7 +223,7 @@ async function buildOpenBookChallenge(dateKey) {
         .slice(0, 3);
       return { year, text, pages };
     })
-    .filter(event => Number.isInteger(event.year) && event.year > 0 && event.text.length >= 35)
+    .filter(event => Number.isInteger(event.year) && event.year > 0 && event.text.length >= 35 && event.pages.length > 0)
     .filter((event, index, all) =>
       all.findIndex(other => other.year === event.year && other.text === event.text) === index
     );
@@ -307,10 +319,11 @@ async function getDailyContent(sql, dateKey, gameId, builder) {
       );
       return payload;
     } catch (error) {
+      const retrySeconds = error.retryAfterSeconds || 120;
       await sql.query(
-        "UPDATE daily_game_content SET updated_at = NOW() " +
+        "UPDATE daily_game_content SET updated_at = NOW() + ($3::int * INTERVAL '1 second') " +
         "WHERE challenge_date = $1 AND game_id = $2 AND status = 'pending'",
-        [dateKey, gameId]
+        [dateKey, gameId, retrySeconds]
       );
       throw error;
     }
