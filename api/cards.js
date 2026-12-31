@@ -64,6 +64,8 @@ export default async function handler(req, res) {
       const card = await db`SELECT id, author_id, status FROM community_cards WHERE id = ${cardId} LIMIT 1`;
       if (!card.length || !["approved", "under_review"].includes(card[0].status)) return res.status(404).json({ error: "This published card is no longer available." });
       if (card[0].author_id === user.id) return res.status(400).json({ error: "You cannot report your own card." });
+      const reportDaily = await db`SELECT COUNT(*)::int AS total FROM community_card_reports WHERE reporter_id = ${user.id} AND created_at > NOW() - INTERVAL '1 day'`;
+      if (Number(reportDaily[0]?.total || 0) >= 10) return res.status(429).json({ error: "You have reached the daily reporting limit." });
       const inserted = await db`INSERT INTO community_card_reports (card_id, reporter_id, reason, details)
         VALUES (${cardId}, ${user.id}, ${reason}, ${cleanNote(body.details)})
         ON CONFLICT (card_id, reporter_id) DO NOTHING RETURNING id`;
@@ -85,8 +87,9 @@ export default async function handler(req, res) {
       WHERE author_id = ${user.id} AND submitted_at >= date_trunc('day', NOW())`;
     if (Number(daily[0]?.total || 0) >= 3) return res.status(429).json({ error: "You have reached the limit of three submissions today. Please refine your drafts and return tomorrow." });
 
+    const currentId = action === "revise" ? String(body.cardId || "") : "00000000-0000-0000-0000-000000000000";
     const duplicate = await db`SELECT id FROM community_cards
-      WHERE lower(title) = lower(${card.title}) AND status <> 'rejected'
+      WHERE lower(title) = lower(${card.title}) AND status <> 'rejected' AND id <> ${currentId}::uuid
         AND created_at > NOW() - INTERVAL '180 days'
       LIMIT 1`;
     const flags = qualityFlags(card);
