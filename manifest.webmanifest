@@ -1,0 +1,11 @@
+{
+  "name": "SCTHRA — Knowledge Without Boundaries",
+  "short_name": "SCTHRA",
+  "description": "Discover science, culture, technology, history, research and art.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
