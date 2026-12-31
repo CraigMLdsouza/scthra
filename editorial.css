@@ -209,7 +209,7 @@ body, main, .shell, .wrap, #stream, #affinity-drawer, .playarea, .panel {
     padding-right: max(16px, env(safe-area-inset-right));
     padding-top: max(8px, env(safe-area-inset-top));
     min-height: calc(62px + env(safe-area-inset-top));
-    height: auto;
+    height: auto !important;
   }
 }
 #stream, #affinity-drawer {
