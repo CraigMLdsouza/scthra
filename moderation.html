@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050507">
+<title>Editorial Desk — SCTHRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--ink:#f3f2ee;--soft:rgba(243,242,238,.72);--dim:rgba(243,242,238,.42);--line:rgba(255,255,255,.11);--gold:#e2b857;--red:#ff8c8c;--green:#9ed6ae;--mono:"JetBrains Mono",monospace;--sans:"Space Grotesk",sans-serif;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0,rgba(226,184,87,.08),transparent 34rem),var(--bg);color:var(--ink);font-family:var(--sans)}
+a{color:inherit;text-decoration:none}.top{height:70px;padding:0 clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(5,5,7,.82);backdrop-filter:blur(16px)}.brand{font:12px var(--mono);letter-spacing:.25em}.nav{display:flex;align-items:center;gap:16px}.nav a{font:9px var(--mono);letter-spacing:.12em;color:var(--dim)}
+button{cursor:pointer;font-family:var(--mono)}.btn{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:10px 14px;font-size:9px;letter-spacing:.12em}.btn.primary{background:var(--gold);border-color:var(--gold);color:#17130b}.btn.danger{color:var(--red);border-color:rgba(255,140,140,.35)}.btn:disabled{opacity:.4;cursor:not-allowed}
+main{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:58px 0 100px}.eyebrow{color:var(--gold);font:9px var(--mono);letter-spacing:.22em}.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.hero h1{font:clamp(43px,7vw,70px)/.96 var(--serif);font-weight:400;margin:16px 0 10px}.hero p{color:var(--soft);font-size:12px;line-height:1.7;max-width:560px}.meta{font:9px var(--mono);color:var(--dim);letter-spacing:.12em}
+.notice{border:1px solid var(--line);border-radius:13px;padding:22px;background:rgba(255,255,255,.025);color:var(--soft);font-size:12px;line-height:1.8}.notice strong{display:block;color:var(--gold);font:9px var(--mono);letter-spacing:.15em;margin-bottom:8px}.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:26px 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}.toolbar span{font:9px var(--mono);color:var(--dim);letter-spacing:.12em}
+.queue{display:grid;gap:14px}.card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));padding:clamp(18px,3vw,26px)}.card-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.card h2{font:27px var(--serif);font-weight:400;margin:0 0 8px}.category{font:8px var(--mono);letter-spacing:.15em;color:var(--gold)}.author{font-size:10px;color:var(--dim);margin-top:5px}.status{border:1px solid rgba(226,184,87,.3);border-radius:999px;color:var(--gold);padding:6px 9px;font:8px var(--mono);letter-spacing:.1em;white-space:nowrap}
+.body{font-size:12px;line-height:1.85;color:var(--soft);white-space:pre-wrap;max-width:900px;margin:20px 0}.summary{font-size:13px;line-height:1.7;color:var(--ink);border-left:2px solid var(--gold);padding:7px 0 7px 15px;margin:16px 0}
+.takeaway{border:1px solid var(--line);border-radius:10px;padding:13px;color:var(--soft);font-size:11px;line-height:1.7;margin:16px 0}.small-label{color:var(--gold);font:8px var(--mono);letter-spacing:.14em;display:block;margin-bottom:7px}
+.sources,.flags,.reports{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}.source-list{display:flex;gap:8px;flex-wrap:wrap}.source-list a{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--soft);font:9px var(--mono)}.source-list a:hover{border-color:var(--gold);color:var(--gold)}
+.flag-list{display:grid;gap:7px;color:#e9c878;font-size:10px;line-height:1.55}.report-list{display:grid;gap:8px;color:var(--soft);font-size:10px;line-height:1.55}.report{border-left:2px solid rgba(255,140,140,.4);padding:5px 0 5px 10px}
+.actions{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:12px;align-items:end}.actions textarea{width:100%;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.03);color:var(--ink);padding:10px;font:11px var(--sans);outline:none}.action-buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.empty{border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--dim);font-size:12px}.error{color:var(--red);font-size:11px;line-height:1.7;margin-top:12px}
+@media(max-width:760px){.hero{display:block}.hero .meta{margin-top:18px}.actions{grid-template-columns:1fr}.action-buttons{justify-content:flex-start}}
+@media(max-width:520px){.top{padding:0 14px}.nav a{display:none}main{padding:38px 0 70px}.card-top{display:block}.status{display:inline-block;margin-top:10px}.toolbar{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header class="top"><a class="brand" href="/">SCTHRA</a><nav class="nav"><a href="/">DISCOVER</a><a href="/community-guidelines.html">EDITORIAL POLICY</a><button class="btn" id="auth-button">CONTINUE WITH GOOGLE ↗</button></nav></header>
+<main>
+<div class="hero"><div><div class="eyebrow">INTERNAL · EDITORIAL OPERATIONS</div><h1>Knowledge deserves<br><i>a careful review.</i></h1><p>Review every community submission before it enters the public stream. Verify the cited evidence, assess clarity and originality, and leave actionable notes when a contributor needs to revise.</p></div><div class="meta" id="queue-meta">AUTHENTICATING REVIEWER…</div></div>
+<div id="access-notice" class="notice"><strong>EDITORIAL DESK</strong>Sign in with the Google account authorised by SCTHRA. Every moderation decision is recorded in the audit log.</div>
+<div class="toolbar"><span id="queue-count">REVIEW QUEUE</span><button class="btn" id="refresh">REFRESH QUEUE ↻</button></div>
+<div id="queue" class="queue"><div class="empty">Connect an authorised reviewer account to load the queue.</div></div>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://timbenazljcooxmqckwa.supabase.co","sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
+const $=id=>document.getElementById(id);let session=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(url,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(session?.access_token)headers.Authorization="Bearer "+session.access_token;const r=await fetch(url,{...options,headers});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d;}
+function accessMessage(message,isError=true){$("access-notice").innerHTML="<strong>EDITORIAL DESK</strong>"+esc(message);$("access-notice").style.borderColor=isError?"rgba(255,140,140,.3)":"var(--line)";}
+function render(rows){
+ const host=$("queue");host.innerHTML="";$("queue-count").textContent=rows.length+" CARD"+(rows.length===1?"":"S")+" AWAITING EDITORIAL ATTENTION";
+ if(!rows.length){host.innerHTML='<div class="empty">The review queue is clear. Thank you for protecting the quality of the archive.</div>';return;}
+ for(const card of rows){
+  const el=document.createElement("article");el.className="card";
+  const flags=Array.isArray(card.moderation_flags)?card.moderation_flags:[];
+  const reports=Array.isArray(card.reports)?card.reports:[];
+  const sources=Array.isArray(card.sources)?card.sources:[];
+  el.innerHTML='<div class="card-top"><div><div class="category">'+esc(card.category)+' · COMMUNITY SUBMISSION</div><h2>'+esc(card.title)+'</h2><div class="author">BY '+esc(card.author_name||"CONTRIBUTOR")+' · SUBMITTED '+esc(new Date(card.submitted_at).toLocaleString())+'</div></div><span class="status">'+esc(card.status.replaceAll("_"," "))+'</span></div>'+
+   '<div class="summary">'+esc(card.summary)+'</div><div class="body">'+esc(card.body)+'</div><div class="takeaway"><span class="small-label">KEY TAKEAWAY</span>'+esc(card.key_takeaway)+'</div>'+
+   '<div class="sources"><span class="small-label">REFERENCES</span><div class="source-list">'+sources.map((s,i)=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">SOURCE '+(i+1)+' · '+esc(s.label||"OPEN SOURCE")+' ↗</a>').join("")+'</div></div>'+
+   (flags.length?'<div class="flags"><span class="small-label">AUTOMATED REVIEW SIGNALS · NOT A FACT-CHECK</span><div class="flag-list">'+flags.map(f=>'<div>• '+esc(f)+'</div>').join("")+'</div></div>':'')+
+   (reports.length?'<div class="reports"><span class="small-label">PENDING COMMUNITY REPORTS · '+reports.length+'</span><div class="report-list">'+reports.map(r=>'<div class="report"><b>'+esc(r.reason.replaceAll("_"," "))+'</b> · '+esc(r.details||"No additional detail")+'</div>').join("")+'</div></div>':'')+
+   '<div class="actions"><textarea maxlength="1000" placeholder="Decision note for the contributor. Required for rejection, revision requests or removal."></textarea><div class="action-buttons"><button class="btn primary" data-action="approve">APPROVE</button><button class="btn" data-action="request_revision">REQUEST REVISION</button><button class="btn danger" data-action="reject">REJECT</button><button class="btn danger" data-action="remove">REMOVE</button></div></div>';
+  el.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",async()=>{
+   const action=button.dataset.action,note=el.querySelector("textarea").value.trim();
+   if(["request_revision","reject","remove"].includes(action)&&note.length<8){accessMessage("Add a clear note (at least 8 characters) so the contributor understands the decision.");return;}
+   if(action!=="approve"&&!confirm("Apply the "+action.replaceAll("_"," ")+" decision to this card?"))return;
+   el.querySelectorAll("button").forEach(b=>b.disabled=true);
+   try{await api("/api/moderation",{method:"POST",body:JSON.stringify({cardId:card.id,action,note})});el.remove();const left=$("queue").querySelectorAll(".card").length;$("queue-count").textContent=left+" REMAINING";if(!left)render([]);}
+   catch(e){accessMessage(e.message);el.querySelectorAll("button").forEach(b=>b.disabled=false);}
+  }));
+  host.appendChild(el);
+ }
+}
+async function loadQueue(){
+ if(!session){$("queue-meta").textContent="NOT SIGNED IN";return;}
+ $("queue-meta").textContent="CHECKING MODERATOR ACCESS…";
+ try{const data=await api("/api/moderation");accessMessage("You are signed in as an authorised SCTHRA moderator. Review the full explanation and references before deciding.",false);$("queue-meta").textContent="REVIEWER · "+(session.user.email||"GOOGLE ACCOUNT");render(data.cards||[]);}
+ catch(e){$("queue-meta").textContent="ACCESS RESTRICTED";$("queue").innerHTML='<div class="empty">'+esc(e.message)+'</div>';accessMessage(e.message+" The site owner must add the exact Google account email to the Vercel environment variable SCTHRA_MODERATOR_EMAILS, then redeploy.");}
+}
+async function syncAuth(){const s=await supabase.auth.getSession();session=s.data.session;$("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";if(session)await loadQueue();else{ $("queue-meta").textContent="NOT SIGNED IN";$("queue").innerHTML='<div class="empty">Sign in with the authorised Google account to review submissions.</div>';}}
+$("auth-button").addEventListener("click",async()=>{if(session){await supabase.auth.signOut();location.reload();}else{const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/moderation.html"}});if(error)accessMessage(error.message);}});
+$("refresh").addEventListener("click",loadQueue);supabase.auth.onAuthStateChange((_event,next)=>{session=next;syncAuth();});syncAuth();
+</script></body></html>
