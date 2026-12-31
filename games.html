@@ -172,7 +172,8 @@ async function revealHint(number){
  if(state.finished||state.hintPending||number!==state.hintsUsed+1)return;
  state.hintPending=true;$("hint-"+number).disabled=true;
  try{
-  const ok=await ensureStarted();if(!ok||state.finished)return;
+  const ok=await ensureStarted();
+  if(!ok||state.finished){if(!state.finished)$("hint-"+number).disabled=false;return;}
   const result=await api({action:"hint",gameId:"cryptic"});
   state.hintsUsed=Number(result.hintsUsed||number);
   $("cryptic-feedback").textContent=result.hint;
