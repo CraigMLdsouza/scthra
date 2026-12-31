@@ -118,20 +118,20 @@ async function loadSubmissions(){
 }
 async function syncAuth(){
  const result=await supabase.auth.getSession();session=result.data.session;
- $("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
- $("submit-button").disabled=!session;
- $("title").disabled=!session;
- if(session){setStatus("SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT").toUpperCase());await loadSubmissions();}
- else{setStatus("SIGN IN WITH GOOGLE TO CONTRIBUTE");$("submission-status").textContent="SIGN IN TO VIEW YOUR CARDS";}
+ if(!session){location.replace("/signin.html?next="+encodeURIComponent("/contribute.html"));return;}
+ $("auth-button").textContent="ACCOUNT ↗";
+ $("submit-button").disabled=false;$("title").disabled=false;
+ setStatus("SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT").toUpperCase());
+ await loadSubmissions();
 }
-$("auth-button").addEventListener("click",async()=>{if(session){await supabase.auth.signOut();location.reload();return;}const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/contribute.html"}});if(error)setStatus(error.message,true);});
+$("auth-button").addEventListener("click",()=>{location.href="/profile.html";});
 supabase.auth.onAuthStateChange((_event,next)=>{
  session=next;
- $("auth-button").textContent=session?"SIGN OUT":"CONTINUE WITH GOOGLE ↗";
- $("submit-button").disabled=!session;
- $("title").disabled=!session;
- if(session){setStatus("SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT").toUpperCase());setTimeout(loadSubmissions,0);}
- else{$("submission-status").textContent="SIGN IN TO VIEW YOUR CARDS";setStatus("SIGN IN WITH GOOGLE TO CONTRIBUTE");}
+ if(!session){location.replace("/signin.html?next="+encodeURIComponent("/contribute.html"));return;}
+ $("auth-button").textContent="ACCOUNT ↗";
+ $("submit-button").disabled=false;$("title").disabled=false;
+ setStatus("SIGNED IN · "+(session.user.email||"GOOGLE ACCOUNT").toUpperCase());
+ if(_event==="SIGNED_IN")setTimeout(loadSubmissions,0);
 });
 $("card-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!session){setStatus("SIGN IN WITH GOOGLE FIRST",true);return;}
