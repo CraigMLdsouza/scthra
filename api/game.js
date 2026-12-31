@@ -46,8 +46,8 @@ async function ensureProfile(db, playerId, displayName) {
   return name;
 }
 
-async function leaderboard(db, dateKey) {
-  return db`SELECT p.display_name, s.points, s.guess_c, s.actual_c, s.created_at
+async function leaderboard(db, dateKey, playerId = null) {
+  return db`SELECT p.display_name, s.points, s.guess_c, s.actual_c, s.created_at, (s.player_id = ${playerId}::uuid) AS is_me
     FROM daily_scores s JOIN profiles p ON p.player_id = s.player_id
     WHERE s.challenge_date = ${dateKey}
     ORDER BY s.points DESC, ABS(s.guess_c - s.actual_c) ASC, s.created_at ASC
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
         city: { name: challenge.city_name, country: challenge.country },
         alreadyPlayed: Boolean(myRows.length),
         myScore: myRows[0] || null,
-        leaderboard: await leaderboard(db, dateKey)
+        leaderboard: await leaderboard(db, dateKey, UUID.test(playerId) ? playerId : null)
       });
     }
 
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
     if (!Number.isFinite(guess) || guess < -60 || guess > 60) return res.status(400).json({ error: "Enter a temperature between -60°C and 60°C" });
     await ensureProfile(db, playerId, body.displayName);
     const existing = await db`SELECT guess_c, actual_c, points FROM daily_scores WHERE player_id = ${playerId} AND challenge_date = ${dateKey} LIMIT 1`;
-    if (existing.length) return res.status(200).json({ ...existing[0], alreadyPlayed: true, leaderboard: await leaderboard(db, dateKey) });
+    if (existing.length) return res.status(200).json({ ...existing[0], alreadyPlayed: true, leaderboard: await leaderboard(db, dateKey, playerId) });
 
     const actual = Number(challenge.target_high_c);
     const points = Math.max(0, Math.round(1000 * Math.exp(-Math.abs(guess - actual) / 8)));
