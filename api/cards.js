@@ -42,8 +42,8 @@ export default async function handler(req, res) {
             FROM community_cards c JOIN profiles p ON p.player_id = c.author_id
             WHERE c.status = 'approved' AND c.category = ${category}
             ORDER BY c.published_at DESC, c.id ASC LIMIT ${limit} OFFSET ${offset}`
-        : await db`SELECT c.id, c.title, c.category, c.summary, c.body, c.key_takeaway, c.sources,
-            c.published_at, p.display_name AS author_name
+        : await db`SELECT c.id, c.title, c.category, c.summary, c.body, c.key_takeaway, c.sources, c.image_url,
+            c.published_at, p.display_name AS author_name, p.username AS author_username, p.avatar_url AS author_avatar
             FROM community_cards c JOIN profiles p ON p.player_id = c.author_id
             WHERE c.status = 'approved'
             ORDER BY c.published_at DESC, c.id ASC LIMIT ${limit} OFFSET ${offset}`;
