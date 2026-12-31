@@ -1153,6 +1153,7 @@
     <div id="source-chips" class="chip-row" style="margin-bottom: 24px;"></div>
     <div class="drawer-title" style="margin-top: 12px;"><span>YOUR CLOUD PROFILE</span></div>
     <div class="cloud-profile">
+      <button type="button" class="hud-btn" id="cloud-google-auth" style="width:100%;margin-bottom:12px">CONTINUE WITH GOOGLE ↗</button>
       <label for="cloud-player-name">PUBLIC DISPLAY NAME</label>
       <div class="cloud-profile-edit"><input id="cloud-player-name" maxlength="24" minlength="2" placeholder="Choose a name"><button type="button" id="cloud-save-name">SAVE</button></div>
       <div id="cloud-profile-status" role="status">SYNCING YOUR PERSONAL ARCHIVE…</div>
@@ -1164,7 +1165,9 @@
     <a href="/privacy.html" style="display:block;margin-top:22px;color:var(--ink-dim);font:9px var(--font-mono);letter-spacing:.14em;text-decoration:none;">PRIVACY NOTES ↗</a>
   </aside>
 
-  <script>
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    const supabase = createClient("https://timbenazljcooxmqckwa.supabase.co", "sb_publishable_nezs1boy8lcWb8yGdEPYRA_EsaVxLhe");
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
     function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -2887,97 +2890,83 @@
       nameKey: 'SCTHRA_player_name',
       playerId: null,
       displayName: '',
+      session: null,
       ready: false,
       preferenceTimer: null,
       async request(url, options = {}) {
-        const response = await fetch(url, {
-          ...options,
-          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-          signal: AbortSignal.timeout(10000)
-        });
+        const token = this.session?.access_token;
+        if (!token) throw new Error('Sign in with Google to sync your profile.');
+        const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(options.headers || {}) }, signal: AbortSignal.timeout(10000) });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'Cloud sync failed');
         return data;
       },
+      async signIn() {
+        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/' } });
+        if (error) throw error;
+      },
+      async signOut() { await supabase.auth.signOut(); window.location.reload(); },
       async init() {
-        try {
-          this.playerId = localStorage.getItem(this.idKey) || crypto.randomUUID();
-          localStorage.setItem(this.idKey, this.playerId);
-          this.displayName = localStorage.getItem(this.nameKey) || ('Explorer ' + this.playerId.slice(0, 4).toUpperCase());
-          let remote = await this.request('/api/profile?playerId=' + encodeURIComponent(this.playerId));
-          if (!remote.profile) {
-            remote = await this.request('/api/profile', { method: 'POST', body: JSON.stringify({ playerId: this.playerId, action: 'profile', displayName: this.displayName }) });
-          } else {
-            this.displayName = remote.profile.display_name;
-            localStorage.setItem(this.nameKey, this.displayName);
-          }
-          const localPrefs = Boolean(localStorage.getItem(Recommender.KEY));
-          if (!localPrefs && remote.preferences) {
-            Object.assign(Recommender.weights, remote.preferences.weights || {});
-            Recommender.disabled = new Set(remote.preferences.disabled || []);
-          }
-          const remoteSaved = (remote.saved || []).map(item => ({
-            id: item.item_id, title: item.title, sourceUrl: item.source_url, domain: item.domain, accent: item.accent || '#e2b857'
-          }));
-          const merged = new Map();
-          [...remoteSaved, ...Recommender.savedReels].forEach(item => { if (item && item.id && safeUrl(item.sourceUrl)) merged.set(item.id, item); });
-          Recommender.savedReels = [...merged.values()].slice(0, 200);
-          Recommender.likedSet = new Set(Recommender.savedReels.map(item => item.id));
-          Recommender.save();
-          if (localPrefs) this.syncPreferences(Recommender);
-          for (const item of Recommender.savedReels.slice(0, 50)) this.saveItem(item);
-          this.ready = true;
-          const input = document.getElementById('cloud-player-name');
-          const status = document.getElementById('cloud-profile-status');
-          if (input) input.value = this.displayName;
-          if (status) status.textContent = 'CLOUD SYNC ACTIVE · SAVES AND PREFERENCES FOLLOW THIS PROFILE';
-          if (document.getElementById('affinity-drawer')?.classList.contains('open')) Recommender.renderDrawer();
-        } catch (error) {
-          const status = document.getElementById('cloud-profile-status');
-          if (status) status.textContent = 'OFFLINE MODE · LOCAL SAVES ARE STILL AVAILABLE';
-          console.warn('SCTHRA cloud sync unavailable:', error.message);
+        const { data } = await supabase.auth.getSession();
+        this.session = data.session;
+        const authButton = document.getElementById('cloud-google-auth');
+        if (authButton) {
+          authButton.textContent = this.session ? 'SIGN OUT' : 'CONTINUE WITH GOOGLE ↗';
+          authButton.onclick = () => this.session ? this.signOut() : this.signIn().catch(e => { const s=document.getElementById('cloud-profile-status'); if(s)s.textContent=e.message; });
         }
+        supabase.auth.onAuthStateChange((_event, session) => {
+          this.session = session;
+          if (authButton) authButton.textContent = session ? 'SIGN OUT' : 'CONTINUE WITH GOOGLE ↗';
+          if (session && !this.ready) this.init();
+          if (!session) { this.ready=false; this.playerId=null; const s=document.getElementById('cloud-profile-status'); if(s)s.textContent='SIGN IN WITH GOOGLE TO SYNC YOUR PROFILE AND SAVED ITEMS'; }
+        });
+        if (!this.session) {
+          const status=document.getElementById('cloud-profile-status');
+          if(status) status.textContent='LOCAL MODE · SIGN IN WITH GOOGLE TO SYNC SAVES AND PREFERENCES';
+          const input=document.getElementById('cloud-player-name'); if(input) input.disabled=true;
+          return;
+        }
+        this.playerId = this.session.user.id;
+        this.displayName = localStorage.getItem(this.nameKey) || ('Explorer ' + this.playerId.slice(0,4).toUpperCase());
+        try {
+          let remote = await this.request('/api/profile');
+          if (!remote.profile) remote = await this.request('/api/profile', { method:'POST', body:JSON.stringify({action:'profile',displayName:this.displayName}) });
+          else { this.displayName=remote.profile.display_name; localStorage.setItem(this.nameKey,this.displayName); }
+          const localPrefs=Boolean(localStorage.getItem(Recommender.KEY));
+          if(!localPrefs&&remote.preferences){Object.assign(Recommender.weights,remote.preferences.weights||{});Recommender.disabled=new Set(remote.preferences.disabled||[]);}
+          const remoteSaved=(remote.saved||[]).map(item=>({id:item.item_id,title:item.title,sourceUrl:item.source_url,domain:item.domain,accent:item.accent||'#e2b857'}));
+          const merged=new Map();
+          [...remoteSaved,...Recommender.savedReels].forEach(item=>{if(item&&item.id&&safeUrl(item.sourceUrl))merged.set(item.id,item);});
+          Recommender.savedReels=[...merged.values()].slice(0,200);Recommender.likedSet=new Set(Recommender.savedReels.map(item=>item.id));Recommender.save();
+          if(localPrefs)this.syncPreferences(Recommender);
+          for(const item of Recommender.savedReels.slice(0,50))this.saveItem(item);
+          this.ready=true;
+          const input=document.getElementById('cloud-player-name'),status=document.getElementById('cloud-profile-status');
+          if(input){input.disabled=false;input.value=this.displayName;}
+          if(status)status.textContent='GOOGLE ACCOUNT CONNECTED · PERSONAL ARCHIVE SYNC ACTIVE';
+          if(document.getElementById('affinity-drawer')?.classList.contains('open'))Recommender.renderDrawer();
+        } catch(error) { const status=document.getElementById('cloud-profile-status');if(status)status.textContent='CLOUD SYNC UNAVAILABLE · '+error.message;console.warn('SCTHRA cloud sync unavailable:',error.message); }
       },
       async setName(value) {
-        const name = String(value || '').trim().replace(/[<>\u0000-\u001f]/g, '').slice(0, 24);
-        const status = document.getElementById('cloud-profile-status');
-        if (name.length < 2) { if (status) status.textContent = 'USE 2–24 CHARACTERS'; return; }
-        try {
-          await this.request('/api/profile', { method: 'POST', body: JSON.stringify({ playerId: this.playerId, action: 'profile', displayName: name }) });
-          this.displayName = name;
-          localStorage.setItem(this.nameKey, name);
-          if (status) status.textContent = 'PROFILE SAVED · ' + name.toUpperCase();
-        } catch (error) { if (status) status.textContent = error.message; }
+        const name=String(value||'').trim().replace(/[<>\\u0000-\\u001f]/g,'').slice(0,24),status=document.getElementById('cloud-profile-status');
+        if(name.length<2){if(status)status.textContent='USE 2–24 CHARACTERS';return;}
+        try{await this.request('/api/profile',{method:'POST',body:JSON.stringify({action:'profile',displayName:name})});this.displayName=name;localStorage.setItem(this.nameKey,name);if(status)status.textContent='PROFILE SAVED · '+name.toUpperCase();}
+        catch(error){if(status)status.textContent=error.message;}
       },
       syncPreferences(recommender) {
-        if (!this.playerId) return;
+        if(!this.playerId||!this.session)return;
         clearTimeout(this.preferenceTimer);
-        this.preferenceTimer = setTimeout(async () => {
-          try {
-            await this.request('/api/profile', { method: 'POST', body: JSON.stringify({
-              playerId: this.playerId, action: 'preferences',
-              preferences: { weights: recommender.weights, disabled: [...recommender.disabled] }
-            }) });
-          } catch (error) { console.warn('SCTHRA preferences not synced:', error.message); }
-        }, 900);
+        this.preferenceTimer=setTimeout(async()=>{try{await this.request('/api/profile',{method:'POST',body:JSON.stringify({action:'preferences',preferences:{weights:recommender.weights,disabled:[...recommender.disabled]}})});}catch(error){console.warn('SCTHRA preferences not synced:',error.message);}},900);
       },
       async saveItem(item) {
-        if (!this.playerId || !item?.id || !safeUrl(item.sourceUrl)) return;
-        try {
-          await this.request('/api/profile', { method: 'POST', body: JSON.stringify({
-            playerId: this.playerId, action: 'save', item: {
-              id: item.id, title: item.title, sourceUrl: item.sourceUrl,
-              domain: item.domain, accent: item.accent
-            }
-          }) });
-        } catch (error) { console.warn('SCTHRA saved item not synced:', error.message); }
+        if(!this.playerId||!this.session||!item?.id||!safeUrl(item.sourceUrl))return;
+        try{await this.request('/api/profile',{method:'POST',body:JSON.stringify({action:'save',item:{id:item.id,title:item.title,sourceUrl:item.sourceUrl,domain:item.domain,accent:item.accent}})});}catch(error){console.warn('SCTHRA saved item not synced:',error.message);}
       },
       async removeItem(itemId) {
-        if (!this.playerId || !itemId) return;
-        try { await this.request('/api/profile', { method: 'POST', body: JSON.stringify({ playerId: this.playerId, action: 'unsave', itemId }) }); }
-        catch (error) { console.warn('SCTHRA removal not synced:', error.message); }
+        if(!this.playerId||!this.session||!itemId)return;
+        try{await this.request('/api/profile',{method:'POST',body:JSON.stringify({action:'unsave',itemId})});}catch(error){console.warn('SCTHRA removal not synced:',error.message);}
       },
-      toggleSaved(item, saved) { if (saved) this.saveItem(item); else this.removeItem(item.id); }
+      toggleSaved(item,saved){if(saved)this.saveItem(item);else this.removeItem(item.id);}
     };
 
     const localRecommenderSave = Recommender.save.bind(Recommender);
