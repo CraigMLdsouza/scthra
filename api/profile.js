@@ -41,11 +41,12 @@ export default async function handler(req, res) {
       if (!UUID.test(playerId)) return res.status(400).json({ error: "A valid player ID is required" });
       const profiles = await db`SELECT player_id, display_name, created_at FROM profiles WHERE player_id = ${playerId} LIMIT 1`;
       if (!profiles.length) return res.status(200).json({ profile: null, saved: [], preferences: null });
-      const [saved, prefs] = await Promise.all([
+      const [saved, prefs, scores] = await Promise.all([
         db`SELECT item_id, title, source_url, domain, accent, saved_at FROM saved_items WHERE player_id = ${playerId} ORDER BY saved_at DESC LIMIT 200`,
-        db`SELECT preferences FROM user_preferences WHERE player_id = ${playerId} LIMIT 1`
+        db`SELECT preferences FROM user_preferences WHERE player_id = ${playerId} LIMIT 1`,
+        db`SELECT challenge_date, points, guess_c, actual_c FROM daily_scores WHERE player_id = ${playerId} ORDER BY challenge_date DESC LIMIT 365`
       ]);
-      return res.status(200).json({ profile: profiles[0], saved, preferences: prefs[0]?.preferences || null });
+      return res.status(200).json({ profile: profiles[0], saved, preferences: prefs[0]?.preferences || null, scores });
     }
 
     const body = req.body || {};
