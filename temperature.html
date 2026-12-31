@@ -51,7 +51,7 @@ button{font-family:var(--mono);cursor:pointer}.submit{width:100%;margin-top:26px
 <div class="stat"><strong id="total">0</strong><span>TOTAL POINTS</span></div>
 <div class="stat"><strong id="played">0</strong><span>DAYS PLAYED</span></div>
 </div>
-<section class="leaderboard-panel"><div class="board-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="leaderboard"><div class="empty-board">Loading today’s scores…</div></div></section><div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · NEW CHALLENGE EVERY UTC DAY</div>
+<section class="leaderboard-panel"><div class="board-heading"><span>DAILY LEADERBOARD</span><span>TOP 10</span></div><div id="leaderboard"><div class="empty-board">Loading today’s scores…</div></div></section><div class="footer">WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · <a href="/privacy.html">PRIVACY</a> · NEW CHALLENGE EVERY UTC DAY</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -134,6 +134,7 @@ $("submit").addEventListener("click",async()=>{
   }catch(error){$("submit").disabled=false;$("status").textContent=error.message||"COULD NOT SAVE YOUR SCORE"}
 });
 boot();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
 </html>
