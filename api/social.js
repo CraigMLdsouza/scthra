@@ -6,7 +6,7 @@ export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
  if(!["GET","POST"].includes(req.method))return res.status(405).json({error:"Method not allowed"});
  try{
- const user=await requireUser(req);if(!user)return authRequired(res);const sql=neon(process.env.DATABASE_URL);
+ const user=await requireUser(req, res);if(!user)return authRequired(res);const sql=neon(process.env.DATABASE_URL);
  await sql`INSERT INTO profiles(player_id,display_name) VALUES(${user.id},${"Explorer "+user.id.slice(0,4).toUpperCase()}) ON CONFLICT(player_id) DO NOTHING`;
  if(req.method==="GET"){
   const id=String(req.query?.cardId||"");if(!UUID.test(id))return res.status(400).json({error:"Invalid card"});
