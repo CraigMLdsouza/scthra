@@ -264,7 +264,7 @@ async function buildOpenBookChallenge(dateKey) {
   }
 
   const candidates = pool.filter(event =>
-    !/\b(genocide|massacre|terrorist|terrorism|suicide bombing|school shooting|mass shooting|bombing|assassinat(?:ion|ed)|murder(?:ed)?|killed|injured|hostage|airstrike|invasion|warfare|battle|coup|riot)\b/i.test(event.text)
+    !/\b(genocide|massacre|terrorist|terrorism|suicide bombing|school shooting|mass shooting|bomb(?:ing|ed)?|assassinat(?:ion|ed)|murder(?:ed)?|killed|injured|hostage|airstrike|invasion|warfare|battle|coup|riot|attack|shooting|slaughter|casualt(?:y|ies)|execution|executed)\b/i.test(event.text)
   );
   if (candidates.length < 3) {
     throw new Error("Today's history feed did not contain three suitable research readings. Please retry later.");
@@ -592,19 +592,23 @@ export default async function handler(req, res) {
         .replace(/[\u0000-\u001f]/g, " ")
         .trim();
       const sourceCandidates = Array.isArray(body.sources) ? body.sources : [];
-      const allowedSources = historyChallenge.openBook.events.flatMap(event =>
+      const conceptGroups = historyChallenge.openBook.events.map(event =>
         event.pages.map(page => page.url)
       );
+      const allowedSources = conceptGroups.flat();
       const sources = [...new Set(
         sourceCandidates.map(value => String(value || ""))
           .filter(value => allowedSources.includes(value))
       )].slice(0, 6);
+      const conceptsCited = conceptGroups.filter(group =>
+        group.some(url => sources.includes(url))
+      ).length;
 
       if (reflection.length < 120 || reflection.length > 1800) {
         return res.status(400).json({ error: "Write a research note of 120–1,800 characters." });
       }
-      if (sources.length < 2) {
-        return res.status(400).json({ error: "Cite at least two of today's readings." });
+      if (sources.length < 2 || conceptsCited < 2) {
+        return res.status(400).json({ error: "Cite readings from at least two different concepts." });
       }
       guess = JSON.stringify({ reflection, sources });
       score = 1000;
