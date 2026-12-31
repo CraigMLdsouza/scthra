@@ -69,6 +69,8 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
 .flag-option{min-width:0;min-height:39px;padding:8px 9px;border:1px solid var(--line);background:#0c0c0b;border-radius:8px;color:var(--muted);font-size:10px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
 .flag-option:hover{border-color:#8e754e;color:var(--ink)}
 .flag-option.selected{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.flag-option.correct{border-color:#56765c;background:#132017;color:#c1d7c4}
+.flag-option.incorrect{border-color:#87554b;background:#201210;color:#e4b7ad}
 .flag-option:disabled{cursor:default;opacity:1}
 .flag-result{font-size:10px;line-height:1.65;color:var(--muted);margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
 .flag-result.correct{color:var(--green)}
@@ -84,6 +86,8 @@ input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
 .readings{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}
 .reading{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
 .reading a{color:var(--gold);font:9px var(--mono);letter-spacing:.04em;line-height:1.55;text-decoration:underline;text-underline-offset:3px}
+.reading-extract{grid-column:1/-1!important;color:var(--muted);font-size:10px;line-height:1.7;margin:0 0 5px}
+.reading-description{grid-column:1/-1!important;color:var(--dim);font-size:9px;line-height:1.6;margin:-2px 0 5px}
 .reading label{display:flex;align-items:center;gap:6px;color:var(--dim);font:8px var(--mono);letter-spacing:.05em;white-space:nowrap}
 .reading input{accent-color:var(--gold);margin:0}
 .research-steps{margin:25px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#090909}
@@ -200,7 +204,7 @@ textarea:focus{border-color:var(--gold)}
     </div>
   </section>
 
-  <div class="footnote">CHALLENGES ARE GENERATED FROM FREE PUBLIC DATA SOURCES AND CACHED IN SCTHRA'S DATABASE. EACH DAILY HISTORY FEED IS FETCHED ONCE AND REUSED BY EVERY PLAYER; THE COUNTRY CATALOGUE IS REFRESHED OCCASIONALLY, NOT ON EVERY VISIT. HISTORICAL SOURCES ARE LINKED SO YOU CAN READ BEYOND THE QUESTION.</div>
+  <div class="footnote">CHALLENGES ARE GENERATED FROM FREE PUBLIC DATA SOURCES AND CACHED IN SCTHRA'S DATABASE. EACH DAILY HISTORY FEED IS FETCHED ONCE AND REUSED BY EVERY PLAYER; THE COUNTRY CATALOGUE IS REFRESHED OCCASIONALLY, NOT ON EVERY VISIT. WIKIPEDIA TEXT IS ATTRIBUTED TO ITS LINKED ARTICLE AND REUSED UNDER CC BY-SA 4.0; FLAG DATA AND IMAGES ARE SOURCED FROM REST COUNTRIES. PUBLIC APIS STILL HAVE FAIR-USE AND RATE-LIMIT POLICIES.</div>
 </main>
 
 <script type="module">
@@ -342,6 +346,11 @@ if (!session) {
         button.textContent = option.name;
         button.setAttribute("aria-pressed", "false");
         button.disabled = Boolean(result);
+        if (result && option.name === result.selectedName) {
+          button.classList.add(result.correct ? "correct" : "incorrect");
+          button.setAttribute("aria-pressed", "true");
+        }
+        if (result && option.name === result.answerName) button.classList.add("correct");
         button.addEventListener("click", () => {
           if (state.flagLocked) return;
           state.selectedFlags[index] = option.code;
@@ -486,6 +495,18 @@ if (!session) {
         });
         labelWrap.append(checkbox, document.createTextNode("CITE"));
         row.append(link, labelWrap);
+        if (page.description) {
+          const description = document.createElement("p");
+          description.className = "reading-description";
+          description.textContent = page.description;
+          row.appendChild(description);
+        }
+        if (page.extract) {
+          const extract = document.createElement("p");
+          extract.className = "reading-extract";
+          extract.textContent = page.extract;
+          row.appendChild(extract);
+        }
         readings.appendChild(row);
       });
       card.append(top, eventYear, text, readings);
