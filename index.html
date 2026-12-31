@@ -2933,7 +2933,7 @@
         supabase.auth.onAuthStateChange((_event, session) => {
           this.session = session;
           if (authButton) authButton.textContent = session ? 'SIGN OUT' : 'CONTINUE WITH GOOGLE ↗';
-          if (_event === "SIGNED_IN" && session && !this.ready) this.init();
+          if (_event === "SIGNED_IN" && session && !this.ready) setTimeout(() => this.init(), 0);
           if (!session) { this.ready=false; this.playerId=null; const s=document.getElementById('cloud-profile-status'); if(s)s.textContent='SIGN IN WITH GOOGLE TO SYNC YOUR PROFILE AND SAVED ITEMS'; }
         });
         if (!this.session) {
